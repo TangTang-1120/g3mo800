@@ -40,11 +40,17 @@ button{font-family:inherit}
 .streak-ios small{font-size:11px;font-weight:500;color:var(--label2);margin-left:1px}
 
 /* 40-day overview grid */
-.ov-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 20px 9px}
+.ov-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 20px 9px}
 .ov-head b{font-size:15px;font-weight:800;letter-spacing:-.01em}
 .ov-head .rg{font-size:11.5px;color:var(--label2);margin-left:6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ov-head .ov-r{display:flex;align-items:center;gap:8px;flex:none}
 .ov-head .dn{font-size:11.5px;color:var(--label2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ov-head .dn b{font-size:11.5px;color:var(--red-d);font-weight:700}
+.ov-tg{display:flex;align-items:center;gap:3px;border:none;background:var(--red-t);color:var(--red-d);font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  padding:5px 8px 5px 10px;border-radius:999px;cursor:pointer;line-height:1;transition:transform .08s ease}
+.ov-tg:active{transform:scale(.94)}
+.ov-tg svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.ov-tg.up svg{transform:rotate(180deg)}
 .daygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 16px 4px}
 .dg{position:relative;border:none;background:#fff;border-radius:14px;padding:11px 0 13px;display:flex;flex-direction:column;align-items:center;gap:0;
   cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .08s ease;overflow:hidden;font-family:inherit}
@@ -271,8 +277,11 @@ button{font-family:inherit}
     </div>
 
     <div class="ov-head">
-      <div><b>40 天总览</b><span class="rg">点选天数</span></div>
-      <span class="dn">已完成 <b id="ovDone">0</b> / 40 天</span>
+      <div><b>40 天总览</b><span class="rg" id="ovRange">第 1–5 天</span></div>
+      <div class="ov-r">
+        <span class="dn">已完成 <b id="ovDone">0</b> / 40 天</span>
+        <button class="ov-tg" id="ovTg" type="button" aria-expanded="false"><span id="ovTgTxt">展开</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
     </div>
     <div class="daygrid" id="dayGrid"></div>
 
@@ -524,19 +533,23 @@ function switchTab(v){
 $$('#tabbar button').forEach(b=>b.addEventListener('click', ()=>switchTab(b.dataset.v)));
 
 /* ================= HOME ================= */
+let OV_OPEN = false; // 40 天总览：默认收起，只显示当前所在的那 5 天
+$('#ovTg').addEventListener('click', ()=>{ OV_OPEN = !OV_OPEN; renderHome(); });
 function renderHome(){
   const d = todayDayIdx();
   if(!Number.isInteger(ST.selDay) || ST.selDay<0 || ST.selDay>39) ST.selDay = d;
   const sel = ST.selDay;
   $('#streakN').textContent = calcStreak();
 
-  // 40-day overview
+  // 40-day overview (collapsed: 5 days of current page; expanded: all 40)
   const grid = $('#dayGrid'); grid.innerHTML='';
+  const page0 = Math.floor(sel/5)*5;
   let doneDays = 0;
-  for(let i=0;i<40;i++){
+  for(let i=0;i<40;i++){ if(dayDone(i)>=20) doneDays++; }
+  const idxs = OV_OPEN ? Array.from({length:40}, (_,k)=>k) : [page0, page0+1, page0+2, page0+3, page0+4];
+  idxs.forEach(i=>{
     const dt = dayDate(i);
     const dn = dayDone(i), rp = dayReps(i);
-    if(dn>=20) doneDays++;
     const b = document.createElement('button');
     b.className = 'dg' + (i===sel?' on':'') + (dn>=20?' done':'') + (i===d?' today':'');
     b.setAttribute('aria-label', '第'+(i+1)+'天 '+(dt.getMonth()+1)+'月'+dt.getDate()+'日');
@@ -544,12 +557,18 @@ function renderHome(){
       + '<span class="pb"><i style="width:'+Math.round(Math.min(1, rp/400)*100)+'%"></i></span>'
       + '<span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     b.addEventListener('click', ()=>{
-      if(ST.selDay!==i){ ST.selDay = i; save(); stopAudio(); renderHome(); }
+      const changed = ST.selDay!==i;
+      if(changed){ ST.selDay = i; save(); stopAudio(); }
+      if(changed || OV_OPEN){ OV_OPEN = false; renderHome(); }
       jumpToDay();
     });
     grid.appendChild(b);
-  }
+  });
   $('#ovDone').textContent = doneDays;
+  $('#ovRange').textContent = OV_OPEN ? '共 40 天 · 点选天数' : '第 ' + (page0+1) + '–' + (page0+5) + ' 天';
+  $('#ovTgTxt').textContent = OV_OPEN ? '收起' : '展开';
+  $('#ovTg').classList.toggle('up', OV_OPEN);
+  $('#ovTg').setAttribute('aria-expanded', OV_OPEN ? 'true' : 'false');
 
   // day info
   const dt = dayDate(sel);
