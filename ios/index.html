@@ -83,6 +83,23 @@ button{font-family:inherit}
 .set-ps.on{background:var(--red);color:#fff;box-shadow:0 4px 10px -4px rgba(255,36,66,.6)}
 .set-note{margin:12px 4px 2px;font-size:12px;color:var(--label2);line-height:1.6}
 .set-note b{color:var(--red-d);font-weight:800}
+.set-sub{margin:10px 2px 1px;font-size:12px;color:var(--label2);line-height:1.55}
+.set-sub b{color:var(--red-d);font-weight:700}
+.set-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E7E7EC;border-radius:10px;padding:3px}
+.set-seg button{height:34px;border:none;border-radius:8px;background:none;font-size:14px;font-weight:600;color:var(--label);cursor:pointer;font-family:inherit;padding:0;letter-spacing:.01em;transition:background .15s}
+.set-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:700}
+.set-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0}
+.set-sw .tx{font-size:15px;font-weight:700;line-height:1.25}
+.set-sw .tx small{display:block;font-size:11.5px;color:var(--label2);font-weight:500;margin-top:4px;line-height:1.45}
+.sw{position:relative;width:50px;height:30px;border-radius:99px;background:#E3E3E8;border:none;cursor:pointer;flex:none;transition:background .2s;padding:0}
+.sw i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:var(--red)}
+.sw.on i{transform:translateX(20px)}
+.ws-top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 0}
+.ws-day{font-size:12px;font-weight:700;color:var(--label3);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.ws-set{display:flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 8px;border-radius:999px;border:none;background:var(--fill);color:var(--label);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .08s ease}
+.ws-set:active{transform:scale(.95)}
+.ws-set svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .daygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 16px 4px}
 .dg{position:relative;border:none;background:#fff;border-radius:14px;padding:11px 0 13px;display:flex;flex-direction:column;align-items:center;gap:0;
   cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .08s ease;overflow:hidden;font-family:inherit}
@@ -303,9 +320,6 @@ button{font-family:inherit}
         <p>公三核心词 · 每天 20 词 · 每词 <span id="navPer">20</span> 遍</p>
       </div>
       <div class="nav-r">
-        <button class="set-btn" id="setBtn" type="button" aria-label="设置" title="设置">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
-        </button>
         <div class="streak-ios" title="连续打卡">
           <svg viewBox="0 0 24 24"><path d="M12.7 2.2c.3 3.1-.9 4.6-2.4 6.1C8.7 9.9 7 11.6 7 14.5A5.5 5.5 0 0 0 12.5 20a5.7 5.7 0 0 0 5.7-5.8c0-2.2-1-4.2-2.4-5.6-.4 1.3-1 2.1-1.9 2.7.2-3.4-.4-6.6-1.2-9.1z"/></svg>
           <span id="streakN">0</span><small>天</small>
@@ -436,7 +450,7 @@ const LSK = 'g3ios_v1';
 const DEF_PER = 20, MIN_PER = 1, MAX_PER = 99;
 
 /* ================= STATE ================= */
-function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER}; }
+function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER, style:'cn', abc:true}; }
 let ST = defaults();
 try{ const s = JSON.parse(localStorage.getItem(LSK)||'null'); if(s && typeof s==='object') ST = Object.assign(defaults(), s); }catch(e){}
 function save(){ try{ localStorage.setItem(LSK, JSON.stringify(ST)); }catch(e){} }
@@ -451,6 +465,8 @@ const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
 if(!ST.startDate) ST.startDate = todayStr();
 function per(){ const v = Number(ST.per); return (Number.isFinite(v) && v>=MIN_PER && v<=MAX_PER) ? Math.round(v) : DEF_PER; }
 const dayTotal = () => 20 * per();
+const STYLE = () => ST.style === 'stage' ? 'stage' : 'cn';   // 'cn' 显示中文 | 'stage' 三段递进
+const ABC = () => ST.abc !== false;                          // 逐字母朗读
 
 const prog = d => { if(!ST.progress[d]) ST.progress[d]=new Array(20).fill(0); return ST.progress[d]; };
 const getCount = (d,w) => (ST.progress[d] && ST.progress[d][w]) || 0;
@@ -661,10 +677,12 @@ function openWordSheet(d, i){
   const w = TRACKS[d].words[i], cnt = getCount(d,i);
   const seg = {word:[w.t,w.mt], mean:[w.mt,w.st], spell:[w.st,w.rt], all:[w.t,w.next]};
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg>';
+  const GEAR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>';
   openSheet(
     '<div class="sh-bd">'
+    +'<div class="ws-top"><span class="ws-day">DAY '+pad2(d+1)+' · 第 '+(i+1)+' 词</span><button class="ws-set" data-act="set" type="button">'+GEAR+'设置</button></div>'
     +'<div class="ws-word"><h4>'+esc(w.w)+'</h4><div class="ws-ph">'+esc(w.ph)+'</div><div class="ws-cn">'+esc(w.cn)+'</div></div>'
-    +'<div class="ws-meta">DAY '+pad2(d+1)+' · 第 '+(i+1)+' 词 · 已练 '+cnt+' / '+per()+' 遍</div>'
+    +'<div class="ws-meta">已练 '+cnt+' / '+per()+' 遍 · 拼写样式：'+(STYLE()==='cn'?'显示中文':'三段递进')+'</div>'
     +'<div class="ws-acts">'
     +'<button class="wsa" data-seg="word"><span class="ico">'+SPK+'</span><span class="tx">听单词</span><span class="chev"></span></button>'
     +'<button class="wsa" data-seg="mean"><span class="ico">'+SPK+'</span><span class="tx">听释义</span><span class="chev"></span></button>'
@@ -675,6 +693,7 @@ function openWordSheet(d, i){
   );
   sheetBody.onclick = e=>{
     const a = e.target.closest('[data-act]');
+    if(a && a.dataset.act==='set'){ stopAudio(); openSettings(()=>openWordSheet(d,i)); return; }
     if(a && a.dataset.act==='go'){ closeSheet(); if(getCount(d,i)>=per()){ prog(d)[i]=0; save(); } switchTab('home'); startStudy(d,{word:i}); return; }
     const s = e.target.closest('[data-seg]'); if(!s) return;
     ensureAudio(d);
@@ -685,11 +704,15 @@ function openWordSheet(d, i){
 
 /* ================= SETTINGS ================= */
 const PER_PRESETS = [5,10,15,20,30,50];
-function openSettings(){
-  const cur = per();
+const STYLE_NOTE = {
+  cn:'拼写时只显示中文释义，不显示单词和音标。',
+  stage:'跟着遍数走：先看单词跟拼，再凭记忆回忆，最后看中文默写。'
+};
+function openSettings(back){
+  const cur = per(), st = STYLE(), abc = ABC();
   openSheet(
     '<div class="sh-bd">'
-    +'<div class="set-hd"><h4>设置</h4><p>自己决定每个单词练几遍再换下一个</p></div>'
+    +'<div class="set-hd"><h4>设置</h4><p>对所有单词生效，改完立即保存</p></div>'
     +'<div class="set-card">'
       +'<div class="set-lab"><b>每词练几遍</b><span>可调 '+MIN_PER+'–'+MAX_PER+' 遍</span></div>'
       +'<div class="set-step">'
@@ -698,24 +721,40 @@ function openSettings(){
         +'<button class="set-pm" id="setPlus" data-step="1" type="button" aria-label="增加"'+(cur>=MAX_PER?' disabled':'')+'>+</button>'
       +'</div>'
       +'<div class="set-presets">'+PER_PRESETS.map(n=>'<button class="set-ps'+(n===cur?' on':'')+'" data-per="'+n+'" type="button">'+n+'</button>').join('')+'</div>'
+      +'<div class="set-sub" id="setPerNote">每个词拼对 <b>'+cur+'</b> 遍换下一个 · 当天共 <b>'+dayTotal()+'</b> 遍</div>'
     +'</div>'
-    +'<div class="set-note">每个词要拼对 <b>'+cur+'</b> 遍才换下一个词；当天总共要拼 <b>'+dayTotal()+'</b> 遍。阶段自动分：先看词跟拼，再凭记忆回忆，最后看中文默写。改完立即生效。</div>'
+    +'<div class="set-card">'
+      +'<div class="set-lab"><b>拼写样式</b><span>拼写时显示什么</span></div>'
+      +'<div class="set-seg">'
+        +'<button data-style="cn" type="button" class="'+(st==='cn'?'on':'')+'">显示中文</button>'
+        +'<button data-style="stage" type="button" class="'+(st==='stage'?'on':'')+'">三段递进</button>'
+      +'</div>'
+      +'<div class="set-sub" id="setStyleNote">'+STYLE_NOTE[st]+'</div>'
+    +'</div>'
+    +'<div class="set-card">'
+      +'<div class="set-sw"><div class="tx">逐字母朗读<small>读单词和释义后，把拼写逐个字母念一遍</small></div>'
+      +'<button class="sw'+(abc?' on':'')+'" id="setAbc" type="button" role="switch" aria-checked="'+(abc?'true':'false')+'"><i></i></button></div>'
+    +'</div>'
   +'</div>'
   +'<div class="sh-ft"><button class="ios-btn" data-act="done" type="button">完成</button></div>'
   );
   sheetBody.onclick = e=>{
     const d = e.target.closest('[data-act]');
-    if(d && d.dataset.act==='done'){ closeSheet(); return; }
-    const st = e.target.closest('[data-step]');
+    if(d && d.dataset.act==='done'){ if(typeof back==='function'){ stopAudio(); back(); } else closeSheet(); return; }
+    let changed = false;
+    const stp = e.target.closest('[data-step]');
     const ps = e.target.closest('[data-per]');
-    let next = null;
-    if(st) next = per() + Number(st.dataset.step);
-    else if(ps) next = Number(ps.dataset.per);
-    if(next===null || !Number.isFinite(next)) return;
-    next = Math.max(MIN_PER, Math.min(MAX_PER, Math.round(next)));
-    if(next === per()) return;
-    ST.per = next; save();
-    haptic(6);
+    const sty = e.target.closest('[data-style]');
+    if(e.target.closest('#setAbc')){ ST.abc = !ABC(); changed = true; }
+    else if(sty){ ST.style = sty.dataset.style==='stage' ? 'stage' : 'cn'; changed = true; }
+    else if(stp || ps){
+      let next = stp ? per() + Number(stp.dataset.step) : Number(ps.dataset.per);
+      if(!Number.isFinite(next)) return;
+      next = Math.max(MIN_PER, Math.min(MAX_PER, Math.round(next)));
+      if(next !== per()){ ST.per = next; changed = true; }
+    }
+    if(!changed) return;
+    save(); haptic(6);
     renderSettings();
     renderHome();
     if($('#v-lib').classList.contains('on')) renderLib();
@@ -728,9 +767,11 @@ function renderSettings(){
   const mi = $('#setMinus'), pl = $('#setPlus');
   if(mi) mi.disabled = cur<=MIN_PER;
   if(pl) pl.disabled = cur>=MAX_PER;
-  $$('.set-note b').forEach((b,idx)=>{ b.textContent = idx===0 ? cur : dayTotal(); });
+  $$('#setPerNote b').forEach((b,idx)=>{ b.textContent = idx===0 ? cur : dayTotal(); });
+  $$('.set-seg button').forEach(b=>b.classList.toggle('on', b.dataset.style===STYLE()));
+  const sn = $('#setStyleNote'); if(sn) sn.textContent = STYLE_NOTE[STYLE()];
+  const sw = $('#setAbc'); if(sw){ sw.classList.toggle('on', ABC()); sw.setAttribute('aria-checked', ABC()?'true':'false'); }
 }
-$('#setBtn').addEventListener('click', openSettings);
 
 /* ================= LIBRARY ================= */
 let libTimer = null;
@@ -787,6 +828,7 @@ function renderLib(){
 /* ================= STUDY ================= */
 const S = { day:0, word:0, count:0, typed:[], lock:false, good:0, miss:0, t0:0, lastAt:0, active:false };
 function stageFor(count){
+  if(STYLE() === 'cn') return 'dictation';
   const p = per(), a = Math.max(1, Math.round(p*0.3)), b = Math.max(a+1, Math.round(p*0.7));
   if(count < a) return 'look'; if(count < b) return 'recall'; return 'dictation';
 }
@@ -835,25 +877,26 @@ $('#stClose').addEventListener('click', closeStudy);
 
 function playPrompt(){
   const w = W(), stg = stageFor(S.count);
-  if(stg === 'look') doPlay(w.t, w.next);
-  else doPlay(w.t, w.st);
+  if(!ABC()){ doPlay(w.t, w.st); return; }            // 不逐字母：只读单词 + 释义
+  if(STYLE()==='stage' && stg === 'look') doPlay(w.t, w.next);   // 跟拼：读词→释义→逐字母→再读一遍
+  else doPlay(w.t, w.rt);                              // 读词→释义→逐字母念一遍
 }
 $('#stAudio').addEventListener('click', playPrompt);
 
 function renderStudy(){
-  const w = W(), stg = stageFor(S.count), info = STAGES[stg];
+  const w = W(), stg = stageFor(S.count), info = STAGES[stg], style = STYLE();
   $('#stBar').style.width = Math.min(100, dayReps(S.day)/dayTotal()*100).toFixed(2) + '%';
   $('#stWordNo').textContent = S.word+1;
   $('#stPill').textContent = info.name;
-  $('#stDesc').textContent = info.desc;
+  $('#stDesc').textContent = style==='cn' ? (ABC() ? '看中文释义，听字母拼读，默写拼写' : '看中文释义，默写拼写') : info.desc;
   $('#stRep').innerHTML = '第 <b>'+(S.count+1)+'</b> / '+per()+' 遍';
   $$('#stDots i').forEach((d,i)=>{ d.className = i < S.count ? 'on' : (i === S.count ? 'nx' : ''); });
   const wordEl = $('#stWord'), maskEl = $('#stMask'), phonEl = $('#stPhon');
   wordEl.textContent = w.w;
-  wordEl.classList.toggle('hide', !info.showWord);
-  maskEl.classList.toggle('show', !info.showWord);
+  wordEl.classList.toggle('hide', style==='cn' || !info.showWord);
+  maskEl.classList.toggle('show', style!=='cn' && !info.showWord);
   phonEl.textContent = w.ph;
-  phonEl.classList.toggle('hide', !info.showPhon);
+  phonEl.classList.toggle('hide', style==='cn' || !info.showPhon);
   $('#stCn').innerHTML = cnHTML(w.cn);
   renderSlots();
 }
