@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="默写800">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<title>默写 800 · 公三核心词</title>
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --label:#000000; --label2:#6E6E73; --label3:#AEAEB2;
+  --sep:rgba(60,60,67,.16); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2);
+  --red:#FF2442; --red-d:#D81734; --red-dk:#B01026; --red-t:rgba(255,36,66,.10);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#D8D8DE;color:var(--label);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;touch-action:manipulation}
+button{font-family:inherit}
+.app{position:relative;width:100%;max-width:480px;min-height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+@media(min-width:560px){.app,.study,.tabbar,.actionbar{box-shadow:0 0 0 1px rgba(0,0,0,.06)}}
+@media(max-width:559px){html,body{background:var(--bg)}}
+
+/* ---------- views ---------- */
+.view{display:none;padding-bottom:calc(136px + var(--sab))}
+.view.on{display:block}
+.ios-nav{padding:calc(14px + var(--sat)) 20px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ios-nav h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.022em;line-height:1.12}
+.ios-nav p{margin:4px 0 0;font-size:12.5px;color:var(--label2);letter-spacing:.02em}
+.streak-ios{display:flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:7px 11px 7px 9px;font-size:13px;font-weight:700;
+  box-shadow:0 1px 3px rgba(0,0,0,.07);flex:none;margin-bottom:4px}
+.streak-ios svg{width:14px;height:14px;fill:var(--red)}
+.streak-ios small{font-size:11px;font-weight:500;color:var(--label2);margin-left:1px}
+
+/* date strip */
+.dates{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.di{flex:none;width:62px;padding:9px 0 8px;border-radius:16px;background:#fff;border:none;display:flex;flex-direction:column;align-items:center;gap:0;
+  cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .08s ease}
+.di:active{transform:scale(.94)}
+.di .w{font-size:11px;font-weight:600;color:var(--label2);letter-spacing:.02em;line-height:16px}
+.di .dt{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:23px}
+.di .n{font-size:10px;font-weight:600;color:var(--label3);font-variant-numeric:tabular-nums;line-height:15px}
+.di.done .n{color:var(--red-d)}
+.di.on{background:var(--red);box-shadow:0 6px 14px -6px rgba(255,36,66,.65)}
+.di.on .w,.di.on .dt,.di.on .n{color:#fff}
+.di.on .n{opacity:.88}
+
+.day-info{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 20px 10px;gap:10px}
+.day-info .dd{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.day-info .ds{font-size:12.5px;color:var(--label2);margin-top:3px}
+.day-info .pr{text-align:right;flex:none}
+.day-info .pr b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.day-info .pr b i{font-style:normal;color:var(--red)}
+.day-info .pr span{display:block;font-size:11.5px;color:var(--label2);margin-top:3px;font-variant-numeric:tabular-nums}
+
+.card{background:var(--card);border-radius:16px;margin:0 16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;min-height:58px;position:relative;transition:background .1s}
+.row+.row::before{content:"";position:absolute;left:44px;right:0;top:0;height:.5px;background:var(--sep)}
+.row:active{background:#F7F7FA}
+.row .ix{width:20px;font-size:12px;color:var(--label3);font-variant-numeric:tabular-nums;text-align:right;flex:none;font-weight:500}
+.row .mn{flex:1;min-width:0}
+.row .wd{font-size:16.5px;font-weight:700;letter-spacing:.003em;line-height:1.25}
+.row .ph{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11px;color:var(--label3);margin-left:6px;font-weight:400}
+.row .cn{font-size:12.5px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rt{flex:none;display:flex;align-items:center;gap:3px}
+.row .st{font-size:11.5px;font-weight:600;color:var(--label3);font-variant-numeric:tabular-nums}
+.row.part .st{color:var(--red-d);font-weight:700}
+.row .chk{width:20px;height:20px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.row .chk svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.row .chev{width:7px;height:7px;border-right:1.8px solid #C7C7CC;border-top:1.8px solid #C7C7CC;transform:rotate(45deg);margin-left:3px;flex:none}
+
+/* action bar + tab bar */
+.actionbar{position:fixed;bottom:calc(52px + var(--sab));left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:20;
+  padding:14px 16px 10px;background:linear-gradient(180deg,rgba(242,242,247,0),rgba(242,242,247,.94) 42%);display:flex}
+.ios-btn{flex:1;height:50px;border:none;border-radius:14px;background:var(--red);color:#fff;font-size:17px;font-weight:700;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 8px 18px -8px rgba(255,36,66,.65);
+  transition:transform .08s ease, filter .12s ease}
+.ios-btn:active{transform:scale(.98);filter:brightness(.93)}
+.ios-btn svg{width:18px;height:18px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ios-btn.done{background:#fff;color:var(--label);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.ios-btn.done svg{stroke:var(--red)}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:40;height:calc(52px + var(--sab));padding-bottom:var(--sab);display:flex;
+  background:rgba(249,249,249,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep)}
+.tabbar button{flex:1;background:none;border:none;color:#8E8E93;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:10px;font-weight:500;cursor:pointer;padding:0;letter-spacing:.02em}
+.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--red);font-weight:700}
+
+/* ---------- library ---------- */
+.sbar{padding:2px 16px 10px}
+.sfield{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:11px;padding:8px 10px}
+.sfield svg{width:17px;height:17px;stroke:#8E8E93;fill:none;stroke-width:2.1;stroke-linecap:round;flex:none}
+.sfield input{border:none;background:none;outline:none;font:inherit;font-size:16px;flex:1;color:var(--label);min-width:0;padding:0}
+.sfield input::placeholder{color:#8E8E93}
+.sfield input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.sfield button{border:none;background:none;color:#8E8E93;font-size:14px;padding:2px 4px;cursor:pointer;display:none}
+.sfield.has button{display:block}
+.sect{display:flex;justify-content:space-between;align-items:baseline;padding:15px 22px 7px;font-size:12px;color:var(--label2);font-weight:600;letter-spacing:.04em}
+.sect b{color:var(--label);font-size:14px;font-weight:800;letter-spacing:.01em}
+.card.lib .row{padding:10px 14px;min-height:48px}
+.card.lib .row .ix{display:none}
+.card.lib .row .wd{font-size:15.5px}
+.empty{text-align:center;padding:46px 20px;color:var(--label3);font-size:14px}
+
+/* ---------- study ---------- */
+.study{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column;width:100%;max-width:480px;left:50%;transform:translateX(-50%)}
+.study.on{display:flex}
+.st-top{display:flex;align-items:center;gap:12px;padding:calc(12px + var(--sat)) 16px 4px}
+.ibtn{width:34px;height:34px;border-radius:50%;background:var(--fill);border:none;color:#8E8E93;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.ibtn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bar{flex:1;height:8px;border-radius:99px;background:#E9E9EB;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);border-radius:99px;transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.st-cnt{font-size:13px;font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-cnt b{color:var(--label);font-weight:700}
+.st-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 18px 0}
+.pill{background:var(--red-t);color:var(--red-d);padding:3px 9px;border-radius:99px;font-weight:700;font-size:11.5px;letter-spacing:.05em;white-space:nowrap}
+.dots{display:flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#E3E3E8;transition:background .2s}
+.dots i.on{background:var(--red)}
+.dots i.nx{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}
+.st-rep{font-size:12px;color:var(--label2);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-rep b{color:var(--label);font-size:13.5px;font-weight:700}
+.st-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 18px 8px;min-height:0;overflow:hidden}
+.qa{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:8px}
+.st-desc{font-size:11.5px;color:var(--label3);letter-spacing:.12em;margin-bottom:8px;font-weight:600}
+.st-word{font-size:clamp(38px,12.5vw,56px);font-weight:800;letter-spacing:-.025em;line-height:1.12;color:#000;display:flex;align-items:center;justify-content:center;min-height:1.12em;max-width:100%;overflow-wrap:anywhere}
+.st-word.hide{display:none}
+.st-mask{height:1.12em;display:none;align-items:center;justify-content:center;gap:8px;font-size:clamp(26px,8vw,34px);font-weight:800;color:#D1D1D6;letter-spacing:.1em}
+.st-mask svg{width:22px;height:22px;stroke:#C7C7CC;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-mask.show{display:flex}
+.st-phon{margin-top:6px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;color:var(--label2);min-height:20px;transition:opacity .15s}
+.st-phon.hide{opacity:0}
+.st-cn{margin-top:6px;font-size:19px;font-weight:700;color:#1C1C1E;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;min-height:28px;letter-spacing:.01em}
+.st-cn .pos{font-size:11px;font-weight:800;color:var(--red-d);background:var(--red-t);padding:2px 6px;border-radius:6px;letter-spacing:.02em}
+.st-audio{margin-top:12px;display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:none;color:#1C1C1E;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
+.st-audio svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-audio.speaking{color:var(--red-d);background:var(--red-t)}
+.slots{display:flex;justify-content:center;gap:6px;margin-top:18px;width:100%;min-height:50px}
+.slot{flex:0 0 auto;width:var(--sw,38px);height:48px;border-radius:10px;background:#fff;border:1.5px solid #D1D1D6;display:grid;place-items:center;
+  font-size:22px;font-weight:700;color:#000;transition:border-color .12s, background .12s, transform .12s, color .12s;text-transform:lowercase;
+  box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.slot.cur{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,36,66,.16)}
+.slot.right{background:var(--red);border-color:var(--red);color:#fff;animation:pop .25s ease;box-shadow:none}
+.slot.wrong{border-color:#D1D1D6;color:var(--red-d);animation:shake .38s ease}
+.slot.reveal{border-color:rgba(255,36,66,.55);background:var(--red-t);color:var(--red-d)}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.fb{height:26px;margin-top:8px;font-size:13.5px;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:4px;opacity:0;transition:opacity .15s}
+.fb.on{opacity:1}
+.fb.ok{color:var(--red-d)}
+.fb.bad{color:#3C3C43}
+.fb.bad b{color:var(--red-d);font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em;font-size:15px;margin-left:4px}
+
+/* iOS style keyboard */
+.kb{padding:8px 3px calc(8px + var(--sab));background:#D1D4DA;user-select:none;-webkit-user-select:none;flex:none}
+.krow{display:flex;gap:6px;justify-content:center;margin-bottom:7px}
+.krow:last-child{margin-bottom:0}
+.key{flex:1 1 0;max-width:40px;height:46px;border-radius:7px;border:none;background:#fff;color:#000;font-size:21px;font-weight:400;
+  box-shadow:0 1px 0 rgba(0,0,0,.34);cursor:pointer;display:grid;place-items:center;padding:0;transition:background .06s, transform .04s}
+.key.wide{max-width:58px;flex:1.5 1 0;background:#ABB0BA;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.26)}
+.key.wide svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.key:active,.key.press{background:#D9D9DE;transform:translateY(1px)}
+.key.enter{flex:1 1 auto;max-width:none;height:46px;background:#ABB0BA;color:#fff;font-size:16px;font-weight:500;letter-spacing:.02em;display:flex;gap:5px;align-items:center;justify-content:center;box-shadow:0 1px 0 rgba(0,0,0,.26)}
+.key.enter svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.key.enter.ready{background:var(--red);color:#fff;box-shadow:0 1px 0 var(--red-dk)}
+.key.enter.ready:active{background:#F01A39}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;z-index:70;background:rgba(242,242,247,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px}
+.ov.on{display:flex}
+.wd-card{width:100%;max-width:300px;text-align:center;animation:bounceIn .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bounceIn{0%{transform:scale(.72);opacity:0}100%{transform:scale(1);opacity:1}}
+.wd-ic{width:74px;height:74px;border-radius:50%;background:var(--red);margin:0 auto 16px;display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(255,36,66,.65)}
+.wd-ic svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32;stroke-dashoffset:32;animation:draw .35s .12s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.wd-word{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.wd-sub{font-size:14px;color:var(--label2);font-weight:500}
+.wd-sub b{color:var(--red-d)}
+.day-end{width:100%;max-width:340px;text-align:center;position:relative}
+.de-ic{width:84px;height:84px;border-radius:50%;background:var(--red);margin:0 auto 18px;display:grid;place-items:center;box-shadow:0 16px 36px -12px rgba(255,36,66,.7);animation:bounceIn .5s cubic-bezier(.2,1.4,.4,1)}
+.de-ic svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.de-title{font-size:28px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+.de-sub{font-size:13px;color:var(--label2);margin:0 0 18px;font-weight:500;letter-spacing:.03em}
+.de-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.de-stats div{background:#fff;border-radius:14px;padding:12px 6px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.de-stats b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.de-stats span{display:block;font-size:10.5px;color:var(--label2);margin-top:3px;letter-spacing:.03em}
+.de-btns{display:flex;flex-direction:column;gap:10px}
+.ios-btn.sec{background:rgba(120,120,128,.16);color:#1C1C1E;box-shadow:none}
+.confetti{position:absolute;inset:-160px -120px;pointer-events:none;overflow:hidden}
+.cf{position:absolute;top:-10%;width:7px;height:12px;border-radius:2px;opacity:0;animation:fall linear forwards}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(540px) rotate(560deg);opacity:.9}}
+
+/* ---------- sheet ---------- */
+.smask{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+.smask.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,102%);transition:transform .34s cubic-bezier(.2,.9,.25,1);
+  max-height:86dvh;background:#fff;border-radius:14px 14px 0 0;display:flex;flex-direction:column;padding-bottom:var(--sab);
+  box-shadow:0 -12px 44px rgba(0,0,0,.16)}
+.smask.on .sheet{transform:translate(-50%,0)}
+.grab{width:36px;height:5px;border-radius:99px;background:#D1D1D6;margin:8px auto 2px;flex:none}
+.sh-bd{overflow-y:auto;padding:0 16px 4px;-webkit-overflow-scrolling:touch}
+.sh-ft{padding:8px 16px 14px;flex:none;display:flex}
+.sh-ft .ios-btn{width:100%}
+.ws-word{text-align:center;padding:6px 0 6px}
+.ws-word h4{margin:0;font-size:38px;font-weight:800;letter-spacing:-.025em}
+.ws-ph{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13.5px;color:var(--label2);margin-top:4px}
+.ws-cn{font-size:16px;font-weight:600;color:#1C1C1E;margin-top:6px}
+.ws-meta{text-align:center;font-size:12px;color:var(--label3);margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.ws-acts{background:var(--bg);border-radius:14px;overflow:hidden}
+.wsa{display:flex;align-items:center;gap:11px;width:100%;padding:11px 14px;border:none;background:none;cursor:pointer;text-align:left;position:relative}
+.wsa+.wsa::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
+.wsa:active{background:#E9E9EE}
+.wsa .ico{width:30px;height:30px;border-radius:8px;background:var(--red-t);display:grid;place-items:center;flex:none}
+.wsa .ico svg{width:16px;height:16px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wsa .tx{flex:1;font-size:16px;font-weight:500;color:var(--label)}
+.wsa .sub{font-size:11.5px;color:var(--label3);font-weight:400;margin-left:4px}
+.wsa .chev{width:7px;height:7px;border-right:1.8px solid #C7C7CC;border-top:1.8px solid #C7C7CC;transform:rotate(45deg);flex:none;margin-right:2px}
+
+.toast{position:fixed;left:50%;bottom:calc(118px + var(--sab));transform:translate(-50%,8px);background:rgba(28,28,30,.94);color:#fff;padding:10px 18px;border-radius:99px;
+  font-size:13px;font-weight:600;opacity:0;transition:opacity .22s, transform .22s;z-index:95;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-height:690px){
+  .qa{margin-top:0}
+  .st-word{font-size:clamp(32px,10.5vw,46px)}
+  .slots{margin-top:12px}
+  .slot{height:44px;font-size:20px}
+  .key{height:42px;font-size:19px}
+  .key.enter{height:42px}
+  .st-audio{margin-top:8px;padding:7px 14px}
+  .fb{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 首页 · 学习 ===== -->
+  <section class="view on" id="v-home">
+    <div class="ios-nav">
+      <div>
+        <h1>默写 800</h1>
+        <p>公三核心词 · 每天 20 词 · 每词 20 遍</p>
+      </div>
+      <div class="streak-ios" title="连续打卡">
+        <svg viewBox="0 0 24 24"><path d="M12.7 2.2c.3 3.1-.9 4.6-2.4 6.1C8.7 9.9 7 11.6 7 14.5A5.5 5.5 0 0 0 12.5 20a5.7 5.7 0 0 0 5.7-5.8c0-2.2-1-4.2-2.4-5.6-.4 1.3-1 2.1-1.9 2.7.2-3.4-.4-6.6-1.2-9.1z"/></svg>
+        <span id="streakN">0</span><small>天</small>
+      </div>
+    </div>
+
+    <div class="dates" id="dates"></div>
+
+    <div class="day-info">
+      <div>
+        <div class="dd" id="selDay">第 1 天</div>
+        <div class="ds" id="selDate">12月16日 · 周三 · 今天</div>
+      </div>
+      <div class="pr">
+        <b><i id="selDone">0</i> / 20 词</b>
+        <span id="selReps">已完成 0 / 400 遍</span>
+      </div>
+    </div>
+
+    <div class="card" id="dayWords"></div>
+    <input type="date" id="datePick" style="position:absolute;left:-999px;top:0;opacity:0;width:1px;height:1px" aria-hidden="true">
+  </section>
+
+  <!-- ===== 词表 ===== -->
+  <section class="view" id="v-lib">
+    <div class="ios-nav"><div><h1>词表</h1><p>800 词 · 点单词可听发音</p></div></div>
+    <div class="sbar">
+      <div class="sfield" id="sfield">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="q" type="search" placeholder="搜索英文或中文" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="qClear" aria-label="清空">✕</button>
+      </div>
+    </div>
+    <div id="libList"></div>
+  </section>
+
+  <div class="actionbar" id="actionbar">
+    <button class="ios-btn" id="startBtn"><span id="startTxt">开始今日默写</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="on" data-v="home">
+      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v15M9 7.5h6"/></svg>
+      首页
+    </button>
+    <button data-v="lib">
+      <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19v14.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M8.5 8.5h6M8.5 12h4"/></svg>
+      词表
+    </button>
+  </nav>
+</div>
+
+<!-- ===== 学习全屏 ===== -->
+<div class="study" id="study">
+  <div class="st-top">
+    <button class="ibtn" id="stClose" title="退出"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="bar"><i id="stBar"></i></div>
+    <div class="st-cnt">第 <b id="stWordNo">1</b> / 20 词</div>
+  </div>
+  <div class="st-meta">
+    <span class="pill" id="stPill">跟拼</span>
+    <div class="dots" id="stDots"></div>
+    <span class="st-rep" id="stRep">第 <b>1</b> / 20 遍</span>
+  </div>
+  <div class="st-body">
+    <div class="qa">
+      <div class="st-desc" id="stDesc">看着单词，跟着拼一遍</div>
+      <div class="st-word" id="stWord">abandon</div>
+      <div class="st-mask" id="stMask"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>凭记忆拼写</div>
+      <div class="st-phon" id="stPhon">/əˈbændən/</div>
+      <div class="st-cn" id="stCn"></div>
+      <button class="st-audio" id="stAudio"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg><span>再听一遍</span></button>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="kb" id="kb">
+    <div class="krow" data-row="qwertyuiop"></div>
+    <div class="krow" data-row="asdfghjkl"></div>
+    <div class="krow" data-row="zxcvbnm"></div>
+    <div class="krow"><button class="key enter" id="kEnter"><svg viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></svg><span>检查</span></button></div>
+  </div>
+</div>
+
+<!-- 单词完成 -->
+<div class="ov" id="ovWord">
+  <div class="wd-card">
+    <div class="wd-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <div class="wd-word" id="wdWord">abandon</div>
+    <div class="wd-sub"><b>20 / 20 遍</b> 达成 · 下一个词</div>
+  </div>
+</div>
+
+<!-- 全天完成 -->
+<div class="ov" id="ovDay">
+  <div class="day-end">
+    <div class="confetti" id="confetti"></div>
+    <div class="de-ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 class="de-title" id="deTitle">DAY 01 完成</h3>
+    <p class="de-sub" id="deSub">20 词 · 400 遍 · 全部拿下</p>
+    <div class="de-stats">
+      <div><b id="deTime">0:00</b><span>用时</span></div>
+      <div><b id="deAcc">100%</b><span>正确率</span></div>
+      <div><b id="deMiss">0</b><span>拼错次数</span></div>
+    </div>
+    <div class="de-btns">
+      <button class="ios-btn" id="deHome">回到首页</button>
+      <button class="ios-btn sec" id="deAgain">再练一遍这一天</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部弹层 -->
+<div class="smask" id="smask"><div class="sheet"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATA ================= */
+const TRACKS = [{"day":1,"file":"day01.mp3","dur":246.96,"words":[{"i":1,"w":"abandon","ph":"/əˈbændən/","cn":"v. 抛弃；放弃","t":1.65,"mt":2.69,"st":4.72,"rt":12.7,"next":14.64},{"i":2,"w":"abnormal","ph":"/æbˈnɔːml/","cn":"adj. 不正常的；畸形的","t":14.64,"mt":15.69,"st":17.92,"rt":27.08,"next":29.03},{"i":3,"w":"abroad","ph":"/əˈbrɔːd/","cn":"adv. 到国外；在国外","t":29.03,"mt":29.99,"st":32.22,"rt":39.09,"next":40.94},{"i":4,"w":"abolish","ph":"/əˈbɒlɪʃ/","cn":"v. 废除；废止","t":40.94,"mt":42.03,"st":44.01,"rt":52.25,"next":54.23},{"i":5,"w":"aboard","ph":"/əˈbɔːd/","cn":"adv. 在（船、飞机）上","t":54.23,"mt":55.17,"st":57.53,"rt":64.39,"next":66.23},{"i":6,"w":"absent","ph":"/ˈæbsənt/","cn":"adj. 缺席的；缺少的","t":66.23,"mt":67.19,"st":69.46,"rt":76.35,"next":78.21},{"i":7,"w":"absorb","ph":"/əbˈsɔːb/","cn":"v. 吸收，吸引","t":78.21,"mt":79.22,"st":81.17,"rt":88.09,"next":90.0},{"i":8,"w":"abundant","ph":"/əˈbʌndənt/","cn":"adj. 丰富的；充分的","t":90.0,"mt":90.98,"st":93.12,"rt":102.18,"next":104.06},{"i":9,"w":"abuse","ph":"/əˈbjuːs/","cn":"n.&v. 滥用；虐待","t":104.06,"mt":105.13,"st":106.97,"rt":112.65,"next":114.63},{"i":10,"w":"access","ph":"/ˈækses/","cn":"n. 机会；通道 v. 进入","t":114.63,"mt":115.7,"st":118.39,"rt":125.42,"next":127.39},{"i":11,"w":"accurate","ph":"/ˈækjərət/","cn":"adj. 准确的","t":127.39,"mt":128.44,"st":129.65,"rt":138.8,"next":140.74},{"i":12,"w":"accuse","ph":"/əˈkjuːz/","cn":"v. 指责；控告","t":140.74,"mt":141.82,"st":143.68,"rt":150.61,"next":152.59},{"i":13,"w":"accustomed","ph":"/əˈkʌstəmd/","cn":"adj. 习惯的","t":152.59,"mt":153.7,"st":154.91,"rt":166.33,"next":168.34},{"i":14,"w":"across","ph":"/əˈkrɒs/","cn":"prep.&adv. 横越；穿过","t":168.34,"mt":169.44,"st":171.3,"rt":178.34,"next":180.33},{"i":15,"w":"adapt","ph":"/əˈdæpt/","cn":"vt. 使适应；vi. 适应","t":180.33,"mt":181.33,"st":183.49,"rt":189.29,"next":191.19},{"i":16,"w":"add","ph":"/æd/","cn":"v. 增加；补充说","t":191.19,"mt":191.98,"st":194.15,"rt":197.63,"next":199.32},{"i":17,"w":"adequate","ph":"/ˈædɪkwət/","cn":"adj. 足够的；充分的","t":199.32,"mt":200.36,"st":202.44,"rt":211.38,"next":213.32},{"i":18,"w":"adjust","ph":"/əˈdʒʌst/","cn":"v. 调节，调整；校正","t":213.32,"mt":214.38,"st":217.19,"rt":224.14,"next":226.1},{"i":19,"w":"admit","ph":"/ədˈmɪt/","cn":"v. 接纳；承认","t":226.1,"mt":226.99,"st":228.74,"rt":234.54,"next":236.33},{"i":20,"w":"adopt","ph":"/əˈdɒpt/","cn":"v. 采纳；收养","t":236.33,"mt":237.32,"st":239.25,"rt":245.07,"next":246.96}]},{"day":2,"file":"day02.mp3","dur":253.82,"words":[{"i":1,"w":"adult","ph":"/ˈædʌlt/","cn":"adj. 成年人的 n. 成年人","t":1.63,"mt":2.59,"st":5.05,"rt":10.82,"next":12.68},{"i":2,"w":"advance","ph":"/ədˈvɑːns/","cn":"n. 进步 v. 前进 adj. 预先的","t":12.68,"mt":13.78,"st":16.57,"rt":24.51,"next":26.52},{"i":3,"w":"adventure","ph":"/ədˈventʃə(r)/","cn":"n. 冒险；奇遇","t":26.52,"mt":27.67,"st":29.56,"rt":39.59,"next":41.65},{"i":4,"w":"advocate","ph":"/ˈædvəkeɪt/","cn":"v. 拥护；主张 n. 拥护者","t":41.65,"mt":42.73,"st":45.58,"rt":54.69,"next":56.67},{"i":5,"w":"affect","ph":"/əˈfekt/","cn":"v. 影响；侵袭","t":56.67,"mt":57.7,"st":59.73,"rt":66.65,"next":68.59},{"i":6,"w":"afford","ph":"/əˈfɔːd/","cn":"v. 负担得起；买得起","t":68.59,"mt":69.58,"st":71.95,"rt":78.82,"next":80.72},{"i":7,"w":"against","ph":"/əˈɡenst/","cn":"prep. 反对；倚靠；碰撞","t":80.72,"mt":81.79,"st":84.55,"rt":92.66,"next":94.63},{"i":8,"w":"agenda","ph":"/əˈdʒendə/","cn":"n. 议事日程","t":94.63,"mt":95.63,"st":97.14,"rt":103.93,"next":105.83},{"i":9,"w":"aggressive","ph":"/əˈɡresɪv/","cn":"adj. 好斗的；挑衅的","t":105.83,"mt":106.91,"st":109.0,"rt":120.32,"next":122.31},{"i":10,"w":"aid","ph":"/eɪd/","cn":"v.&n. 援助；帮助","t":122.31,"mt":123.1,"st":124.88,"rt":128.41,"next":130.11},{"i":11,"w":"aim","ph":"/eɪm/","cn":"n. 目标 v. 目的在于","t":130.11,"mt":130.94,"st":133.12,"rt":136.68,"next":138.41},{"i":12,"w":"airport","ph":"/ˈeəpɔːt/","cn":"n. 机场","t":138.41,"mt":139.48,"st":140.61,"rt":148.71,"next":150.68},{"i":13,"w":"alarm","ph":"/əˈlɑːm/","cn":"n. 惊恐；警报 v. 使惊恐","t":150.68,"mt":151.67,"st":154.62,"rt":160.43,"next":162.31},{"i":14,"w":"alert","ph":"/əˈlɜːt/","cn":"adj. 警惕的 n. 警戒状态","t":162.31,"mt":163.23,"st":165.69,"rt":171.47,"next":173.28},{"i":15,"w":"allergic","ph":"/əˈlɜːdʒɪk/","cn":"adj. 过敏的","t":173.28,"mt":174.32,"st":175.45,"rt":184.68,"next":186.62},{"i":16,"w":"alternative","ph":"/ɔːlˈtɜːnətɪv/","cn":"n. 可供选择的事物；替换物","t":186.62,"mt":187.83,"st":191.03,"rt":203.49,"next":205.6},{"i":17,"w":"amazing","ph":"/əˈmeɪzɪŋ/","cn":"adj. 令人惊奇的","t":205.6,"mt":206.63,"st":208.28,"rt":216.37,"next":218.3},{"i":18,"w":"ambition","ph":"/æmˈbɪʃn/","cn":"n. 野心","t":218.3,"mt":219.35,"st":220.5,"rt":229.71,"next":231.66},{"i":19,"w":"amuse","ph":"/əˈmjuːz/","cn":"v. 逗乐","t":231.66,"mt":232.69,"st":233.66,"rt":239.34,"next":241.27},{"i":20,"w":"analyze","ph":"/ˈænəlaɪz/","cn":"v. 分析","t":241.27,"mt":242.43,"st":243.59,"rt":251.76,"next":253.82}]},{"day":3,"file":"day03.mp3","dur":244.93,"words":[{"i":1,"w":"ancient","ph":"/ˈeɪnʃənt/","cn":"adj. 古老的；古代的","t":1.73,"mt":2.72,"st":4.69,"rt":12.75,"next":14.64},{"i":2,"w":"anniversary","ph":"/ˌænɪˈvɜːsəri/","cn":"n. 周年；周年纪念日","t":14.64,"mt":15.88,"st":18.49,"rt":31.06,"next":33.19},{"i":3,"w":"announce","ph":"/əˈnaʊns/","cn":"v. 宣布；声称","t":33.19,"mt":34.24,"st":36.3,"rt":45.36,"next":47.31},{"i":4,"w":"annoy","ph":"/əˈnɔɪ/","cn":"v. 使恼怒","t":47.31,"mt":48.24,"st":49.52,"rt":55.42,"next":57.25},{"i":5,"w":"anxious","ph":"/ˈæŋkʃəs/","cn":"adj. 焦虑的","t":57.25,"mt":58.31,"st":59.44,"rt":67.59,"next":69.54},{"i":6,"w":"apology","ph":"/əˈpɒlədʒi/","cn":"n. 道歉","t":69.54,"mt":70.75,"st":71.89,"rt":80.11,"next":82.22},{"i":7,"w":"applause","ph":"/əˈplɔːz/","cn":"n. 鼓掌；掌声","t":82.22,"mt":83.29,"st":85.21,"rt":94.35,"next":96.32},{"i":8,"w":"appoint","ph":"/əˈpɔɪnt/","cn":"v. 任命；安排","t":96.32,"mt":97.33,"st":99.27,"rt":107.4,"next":109.31},{"i":9,"w":"approach","ph":"/əˈprəʊtʃ/","cn":"v. 靠近 n. 方法","t":109.31,"mt":110.41,"st":112.37,"rt":121.73,"next":123.73},{"i":10,"w":"area","ph":"/ˈeəriə/","cn":"n. 区域；领域","t":123.73,"mt":124.64,"st":126.43,"rt":131.01,"next":132.81},{"i":11,"w":"arm","ph":"/ɑːm/","cn":"n.(手)臂 v. 武装","t":132.81,"mt":133.69,"st":135.91,"rt":139.44,"next":141.21},{"i":12,"w":"arouse","ph":"/əˈraʊz/","cn":"v. 引起；唤起","t":141.21,"mt":142.21,"st":144.19,"rt":151.01,"next":152.9},{"i":13,"w":"arrest","ph":"/əˈrest/","cn":"v. 逮捕","t":152.9,"mt":153.9,"st":154.94,"rt":161.83,"next":163.73},{"i":14,"w":"arrive","ph":"/əˈraɪv/","cn":"v. 到达","t":163.73,"mt":164.69,"st":165.7,"rt":172.52,"next":174.37},{"i":15,"w":"article","ph":"/ˈɑːtɪkl/","cn":"n. 文章；物品","t":174.37,"mt":175.38,"st":177.25,"rt":185.36,"next":187.26},{"i":16,"w":"aspect","ph":"/ˈæspekt/","cn":"n. 方面","t":187.26,"mt":188.35,"st":189.49,"rt":196.48,"next":198.47},{"i":17,"w":"assist","ph":"/əˈsɪst/","cn":"v. 帮助；援助","t":198.47,"mt":199.47,"st":201.24,"rt":208.32,"next":210.22},{"i":18,"w":"assure","ph":"/əˈʃʊə(r)/","cn":"v. 向…保证","t":210.22,"mt":211.17,"st":212.85,"rt":219.7,"next":221.54},{"i":19,"w":"attack","ph":"/əˈtæk/","cn":"v.&n. 攻击","t":221.54,"mt":222.55,"st":223.63,"rt":230.75,"next":232.66},{"i":20,"w":"attempt","ph":"/əˈtempt/","cn":"v.&n. 试图","t":232.66,"mt":233.72,"st":234.89,"rt":242.97,"next":244.93}]},{"day":4,"file":"day04.mp3","dur":240.85,"words":[{"i":1,"w":"attention","ph":"/əˈtenʃn/","cn":"n. 注意","t":1.7,"mt":2.85,"st":3.87,"rt":14.19,"next":16.24},{"i":2,"w":"attitude","ph":"/ˈætɪtjuːd/","cn":"n. 态度；看法","t":16.24,"mt":17.32,"st":19.17,"rt":28.28,"next":30.27},{"i":3,"w":"audience","ph":"/ˈɔːdiəns/","cn":"n. 听众；观众","t":30.27,"mt":31.35,"st":33.2,"rt":42.19,"next":44.18},{"i":4,"w":"author","ph":"/ˈɔːθə(r)/","cn":"n. 作者；创始人","t":44.18,"mt":45.07,"st":47.22,"rt":54.21,"next":55.99},{"i":5,"w":"authority","ph":"/ɔːˈθɒrəti/","cn":"n. 权威；权威者","t":55.99,"mt":57.11,"st":59.28,"rt":69.81,"next":71.83},{"i":6,"w":"available","ph":"/əˈveɪləbl/","cn":"adj. 可利用的；有空的","t":71.83,"mt":72.92,"st":75.24,"rt":85.49,"next":87.48},{"i":7,"w":"avoid","ph":"/əˈvɔɪd/","cn":"v. 回避；避免","t":87.48,"mt":88.38,"st":90.24,"rt":95.99,"next":97.8},{"i":8,"w":"aware","ph":"/əˈweə(r)/","cn":"adj. 意识到的","t":97.8,"mt":98.71,"st":100.06,"rt":105.97,"next":107.78},{"i":9,"w":"awful","ph":"/ˈɔːfl/","cn":"adj. 糟糕的；可怕的","t":107.78,"mt":108.68,"st":110.79,"rt":116.76,"next":118.56},{"i":10,"w":"awkward","ph":"/ˈɔːkwəd/","cn":"adj. 笨拙的；尴尬的","t":118.56,"mt":119.51,"st":121.48,"rt":129.99,"next":131.85},{"i":11,"w":"background","ph":"/ˈbækɡraʊnd/","cn":"n. 背景","t":131.85,"mt":133.06,"st":134.16,"rt":145.6,"next":147.71},{"i":12,"w":"bare","ph":"/beə(r)/","cn":"adj. 赤裸的；光秃的","t":147.71,"mt":148.48,"st":150.49,"rt":155.06,"next":156.73},{"i":13,"w":"bargain","ph":"/ˈbɑːɡən/","cn":"n. 廉价货 v. 讨价还价","t":156.73,"mt":157.66,"st":160.26,"rt":168.28,"next":170.11},{"i":14,"w":"base","ph":"/beɪs/","cn":"n. 基础；底座；基地","t":170.11,"mt":171.0,"st":173.55,"rt":178.17,"next":179.96},{"i":15,"w":"battle","ph":"/ˈbætl/","cn":"n. 战役 v. 斗争","t":179.96,"mt":180.81,"st":182.64,"rt":189.57,"next":191.32},{"i":16,"w":"bear","ph":"/beə(r)/","cn":"n. 熊 v. 忍受","t":191.32,"mt":192.09,"st":193.85,"rt":198.43,"next":200.09},{"i":17,"w":"beast","ph":"/biːst/","cn":"n. 兽；凶残的人","t":200.09,"mt":201.01,"st":203.19,"rt":208.96,"next":210.78},{"i":18,"w":"beauty","ph":"/ˈbjuːti/","cn":"n. 美丽；美人","t":210.78,"mt":211.63,"st":213.44,"rt":220.35,"next":222.11},{"i":19,"w":"beg","ph":"/beɡ/","cn":"v. 乞求；乞讨","t":222.11,"mt":222.88,"st":224.85,"rt":228.32,"next":229.99},{"i":20,"w":"behalf","ph":"/bɪˈhɑːf/","cn":"n. 利益","t":229.99,"mt":230.97,"st":231.99,"rt":238.97,"next":240.85}]},{"day":5,"file":"day05.mp3","dur":216.41,"words":[{"i":1,"w":"believe","ph":"/bɪˈliːv/","cn":"v. 相信；信任","t":1.67,"mt":2.57,"st":4.58,"rt":12.44,"next":14.24},{"i":2,"w":"below","ph":"/bɪˈləʊ/","cn":"prep. 在…下面","t":14.24,"mt":15.18,"st":16.85,"rt":22.83,"next":24.67},{"i":3,"w":"beside","ph":"/bɪˈsaɪd/","cn":"prep. 在…旁边","t":24.67,"mt":25.69,"st":27.39,"rt":34.19,"next":36.11},{"i":4,"w":"betray","ph":"/bɪˈtreɪ/","cn":"v. 背叛；出卖","t":36.11,"mt":37.15,"st":39.02,"rt":46.0,"next":47.94},{"i":5,"w":"beyond","ph":"/bɪˈjɒnd/","cn":"prep. 超出","t":47.94,"mt":48.96,"st":50.13,"rt":57.06,"next":58.98},{"i":6,"w":"blank","ph":"/blæŋk/","cn":"adj. 空白 n. 空格","t":58.98,"mt":59.89,"st":61.79,"rt":67.69,"next":69.51},{"i":7,"w":"bleed","ph":"/bliːd/","cn":"v. 出血","t":69.51,"mt":70.35,"st":71.49,"rt":77.15,"next":78.89},{"i":8,"w":"blind","ph":"/blaɪnd/","cn":"adj. 瞎的；盲目的","t":78.89,"mt":79.85,"st":81.71,"rt":87.53,"next":89.38},{"i":9,"w":"bloom","ph":"/bluːm/","cn":"n. 花 v. 开花","t":89.38,"mt":90.26,"st":92.05,"rt":97.88,"next":99.65},{"i":10,"w":"boast","ph":"/bəʊst/","cn":"n.&v. 自吹自擂","t":99.65,"mt":100.56,"st":102.02,"rt":107.87,"next":109.69},{"i":11,"w":"boil","ph":"/bɔɪl/","cn":"v. 沸腾；煮沸","t":109.69,"mt":110.56,"st":112.49,"rt":117.22,"next":118.99},{"i":12,"w":"bone","ph":"/bəʊn/","cn":"n. 骨骼","t":118.99,"mt":119.83,"st":120.89,"rt":125.48,"next":127.21},{"i":13,"w":"bonus","ph":"/ˈbəʊnəs/","cn":"n. 奖金；意外收获","t":127.21,"mt":128.15,"st":130.48,"rt":136.24,"next":138.08},{"i":14,"w":"boost","ph":"/buːst/","cn":"v. 增加；提高","t":138.08,"mt":138.99,"st":140.89,"rt":146.76,"next":148.57},{"i":15,"w":"border","ph":"/ˈbɔːdə/","cn":"n. 边界；边境","t":148.57,"mt":149.47,"st":151.28,"rt":158.08,"next":159.88},{"i":16,"w":"boring","ph":"/ˈbɔːrɪŋ/","cn":"adj. 无聊的","t":159.88,"mt":160.8,"st":161.95,"rt":168.87,"next":170.69},{"i":17,"w":"borrow","ph":"/ˈbɒrəʊ/","cn":"v. 借","t":170.69,"mt":171.58,"st":172.4,"rt":179.52,"next":181.32},{"i":18,"w":"bottom","ph":"/ˈbɒtəm/","cn":"n. 底部","t":181.32,"mt":182.21,"st":183.19,"rt":190.16,"next":191.96},{"i":19,"w":"boundary","ph":"/ˈbaʊndri/","cn":"n. 分界线；边界","t":191.96,"mt":192.97,"st":195.1,"rt":204.27,"next":206.18},{"i":20,"w":"brain","ph":"/breɪn/","cn":"n. 大脑；头脑","t":206.18,"mt":207.03,"st":208.87,"rt":214.66,"next":216.41}]},{"day":6,"file":"day06.mp3","dur":245.03,"words":[{"i":1,"w":"brave","ph":"/breɪv/","cn":"adj. 勇敢的","t":1.71,"mt":2.54,"st":3.71,"rt":9.38,"next":11.11},{"i":2,"w":"brief","ph":"/briːf/","cn":"adj. 简短的 n. 简报","t":11.11,"mt":12.01,"st":13.98,"rt":19.71,"next":21.51},{"i":3,"w":"bright","ph":"/braɪt/","cn":"adj. 明亮的；愉快的","t":21.51,"mt":22.37,"st":24.46,"rt":31.53,"next":33.29},{"i":4,"w":"brilliant","ph":"/ˈbrɪliənt/","cn":"adj. 灿烂的；卓越的","t":33.29,"mt":34.28,"st":36.26,"rt":46.67,"next":48.56},{"i":5,"w":"budget","ph":"/ˈbʌdʒɪt/","cn":"n. 预算 v. 做预算","t":48.56,"mt":49.46,"st":51.63,"rt":58.41,"next":60.2},{"i":6,"w":"build","ph":"/bɪld/","cn":"n. 身材 v. 建造","t":60.2,"mt":60.98,"st":63.02,"rt":68.78,"next":70.45},{"i":7,"w":"burden","ph":"/ˈbɜːdn/","cn":"n. 重担","t":70.45,"mt":71.34,"st":72.38,"rt":79.11,"next":80.9},{"i":8,"w":"burn","ph":"/bɜːn/","cn":"n. 烧伤 v. 燃烧","t":80.9,"mt":81.71,"st":83.79,"rt":88.37,"next":90.09},{"i":9,"w":"burst","ph":"/bɜːst/","cn":"v. 爆炸；爆裂","t":90.09,"mt":90.97,"st":92.75,"rt":98.54,"next":100.32},{"i":10,"w":"business","ph":"/ˈbɪznəs/","cn":"n. 生意；企业","t":100.32,"mt":101.3,"st":103.21,"rt":112.36,"next":114.25},{"i":11,"w":"calculate","ph":"/ˈkælkjuleɪt/","cn":"v. 计算","t":114.25,"mt":115.48,"st":116.58,"rt":126.93,"next":129.06},{"i":12,"w":"calendar","ph":"/ˈkælɪndə(r)/","cn":"n. 日历","t":129.06,"mt":130.12,"st":131.12,"rt":140.25,"next":142.21},{"i":13,"w":"campus","ph":"/ˈkæmpəs/","cn":"n.(大学)校园","t":142.21,"mt":143.26,"st":145.3,"rt":152.25,"next":154.2},{"i":14,"w":"campaign","ph":"/kæmˈpeɪn/","cn":"n. 战役；运动","t":154.2,"mt":155.33,"st":157.1,"rt":166.34,"next":168.36},{"i":15,"w":"candidate","ph":"/ˈkændɪdət/","cn":"n. 候选人；候补者","t":168.36,"mt":169.45,"st":171.91,"rt":182.16,"next":184.15},{"i":16,"w":"capital","ph":"/ˈkæpɪtl/","cn":"n. 首都；大写字母","t":184.15,"mt":185.16,"st":187.48,"rt":195.67,"next":197.58},{"i":17,"w":"capture","ph":"/ˈkæptʃə(r)/","cn":"v. 捕获","t":197.58,"mt":198.6,"st":199.6,"rt":207.6,"next":209.52},{"i":18,"w":"carpet","ph":"/ˈkɑːpɪt/","cn":"n. 地毯","t":209.52,"mt":210.47,"st":211.55,"rt":218.49,"next":220.34},{"i":19,"w":"carry","ph":"/ˈkæri/","cn":"v. 运送；搬运","t":220.34,"mt":221.21,"st":223.1,"rt":229.04,"next":230.81},{"i":20,"w":"category","ph":"/ˈkætəɡəri/","cn":"n. 类别；类目","t":230.81,"mt":231.93,"st":233.72,"rt":243.01,"next":245.03}]},{"day":7,"file":"day07.mp3","dur":253.93,"words":[{"i":1,"w":"central","ph":"/ˈsentrəl/","cn":"adj. 中心的；主要的","t":1.73,"mt":2.79,"st":4.8,"rt":12.87,"next":14.83},{"i":2,"w":"century","ph":"/ˈsentʃəri/","cn":"n. 世纪","t":14.83,"mt":15.92,"st":17.02,"rt":25.12,"next":27.11},{"i":3,"w":"champion","ph":"/ˈtʃæmpiən/","cn":"n. 冠军","t":27.11,"mt":28.19,"st":29.36,"rt":38.71,"next":40.7},{"i":4,"w":"charge","ph":"/tʃɑːdʒ/","cn":"v. 控告；收费；充电","t":40.7,"mt":41.69,"st":44.48,"rt":51.47,"next":53.36},{"i":5,"w":"charity","ph":"/ˈtʃærəti/","cn":"n. 慈善(团体)","t":53.36,"mt":54.38,"st":56.38,"rt":64.75,"next":66.67},{"i":6,"w":"charm","ph":"/tʃɑːm/","cn":"n. 魅力 v. 迷住","t":66.67,"mt":67.6,"st":69.31,"rt":75.24,"next":77.07},{"i":7,"w":"chase","ph":"/tʃeɪs/","cn":"n.&v. 追逐；追求","t":77.07,"mt":78.03,"st":79.99,"rt":85.92,"next":87.77},{"i":8,"w":"cheer","ph":"/tʃɪə(r)/","cn":"n.&v. 喝彩","t":87.77,"mt":88.61,"st":89.74,"rt":95.55,"next":97.29},{"i":9,"w":"chemical","ph":"/ˈkemɪkl/","cn":"n. 化学制品 adj. 化学的","t":97.29,"mt":98.32,"st":100.87,"rt":110.23,"next":112.16},{"i":10,"w":"child","ph":"/tʃaɪld/","cn":"n. 小孩","t":112.16,"mt":113.18,"st":114.42,"rt":120.41,"next":122.33},{"i":11,"w":"circle","ph":"/ˈsɜːkl/","cn":"n. 圆；圈子 v. 盘旋","t":122.33,"mt":123.33,"st":126.06,"rt":133.08,"next":134.98},{"i":12,"w":"circumstance","ph":"/ˈsɜːkəmstəns/","cn":"n. 情况；环境","t":134.98,"mt":136.51,"st":138.53,"rt":152.28,"next":154.72},{"i":13,"w":"citizen","ph":"/ˈsɪtɪzn/","cn":"n. 市民","t":154.72,"mt":155.78,"st":156.92,"rt":165.08,"next":167.03},{"i":14,"w":"civil","ph":"/ˈsɪvl/","cn":"adj. 公民的","t":167.03,"mt":167.93,"st":169.06,"rt":174.96,"next":176.76},{"i":15,"w":"class","ph":"/klɑːs/","cn":"n. 班级；课；阶级","t":176.76,"mt":177.73,"st":180.21,"rt":186.17,"next":188.03},{"i":16,"w":"client","ph":"/ˈklaɪənt/","cn":"n. 顾客；委托人","t":188.03,"mt":188.96,"st":191.06,"rt":198.05,"next":199.87},{"i":17,"w":"climate","ph":"/ˈklaɪmət/","cn":"n. 社会思潮；气候","t":199.87,"mt":200.85,"st":203.28,"rt":211.39,"next":213.26},{"i":18,"w":"collapse","ph":"/kəˈlæps/","cn":"v. 倒塌；垮掉","t":213.26,"mt":214.35,"st":216.29,"rt":225.58,"next":227.57},{"i":19,"w":"colleague","ph":"/ˈkɒliːɡ/","cn":"n. 同事","t":227.57,"mt":228.49,"st":229.59,"rt":239.8,"next":241.63},{"i":20,"w":"collect","ph":"/kəˈlekt/","cn":"v. 收集","t":241.63,"mt":242.64,"st":243.82,"rt":252.02,"next":253.93}]},{"day":8,"file":"day08.mp3","dur":286.3,"words":[{"i":1,"w":"combine","ph":"/kəmˈbaɪn/","cn":"v. 结合","t":1.68,"mt":2.73,"st":3.86,"rt":11.89,"next":13.84},{"i":2,"w":"comedy","ph":"/ˈkɒmədi/","cn":"n. 喜剧","t":13.84,"mt":14.83,"st":15.89,"rt":22.89,"next":24.79},{"i":3,"w":"comfortable","ph":"/ˈkʌmftəbl/","cn":"adj. 舒适的","t":24.79,"mt":25.87,"st":27.06,"rt":39.62,"next":41.61},{"i":4,"w":"comment","ph":"/ˈkɒment/","cn":"n.&v. 评论","t":41.61,"mt":42.57,"st":43.64,"rt":51.69,"next":53.54},{"i":5,"w":"commerce","ph":"/ˈkɒmɜːs/","cn":"n. 商业；贸易","t":53.54,"mt":54.55,"st":56.4,"rt":65.52,"next":67.43},{"i":6,"w":"community","ph":"/kəˈmjuːnəti/","cn":"n. 社区；社会","t":67.43,"mt":68.53,"st":70.46,"rt":80.9,"next":82.9},{"i":7,"w":"company","ph":"/ˈkʌmpəni/","cn":"n. 公司；陪伴","t":82.9,"mt":83.89,"st":85.76,"rt":93.98,"next":95.87},{"i":8,"w":"complete","ph":"/kəmˈpliːt/","cn":"v. 完成 adj. 完全的","t":95.87,"mt":96.93,"st":99.08,"rt":108.26,"next":110.22},{"i":9,"w":"complicated","ph":"/ˈkɒmplɪkeɪtɪd/","cn":"adj. 错综复杂的","t":110.22,"mt":111.5,"st":113.16,"rt":125.82,"next":128.0},{"i":10,"w":"comprehension","ph":"/ˌkɒmprɪˈhenʃn/","cn":"n. 理解","t":128.0,"mt":129.44,"st":130.46,"rt":145.34,"next":147.68},{"i":11,"w":"concentrate","ph":"/ˈkɒnsntreɪt/","cn":"v. 专心","t":147.68,"mt":148.99,"st":150.16,"rt":162.71,"next":164.92},{"i":12,"w":"concept","ph":"/ˈkɒnsept/","cn":"n. 概念","t":164.92,"mt":166.06,"st":167.12,"rt":175.26,"next":177.29},{"i":13,"w":"concern","ph":"/kənˈsɜːn/","cn":"v. 涉及；关心","t":177.29,"mt":178.34,"st":180.34,"rt":188.41,"next":190.36},{"i":14,"w":"conclude","ph":"/kənˈkluːd/","cn":"v. 结束；下结论","t":190.36,"mt":191.42,"st":193.59,"rt":202.74,"next":204.7},{"i":15,"w":"condition","ph":"/kənˈdɪʃn/","cn":"n. 状况；环境","t":204.7,"mt":205.76,"st":207.77,"rt":218.16,"next":220.12},{"i":16,"w":"conflict","ph":"/ˈkɒnflɪkt/","cn":"n. 冲突；矛盾","t":220.12,"mt":221.24,"st":223.16,"rt":232.53,"next":234.56},{"i":17,"w":"confront","ph":"/kənˈfrʌnt/","cn":"v. 面对","t":234.56,"mt":235.65,"st":236.72,"rt":245.96,"next":247.95},{"i":18,"w":"confuse","ph":"/kənˈfjuːz/","cn":"v. 使混乱","t":247.95,"mt":249.16,"st":250.5,"rt":258.49,"next":260.61},{"i":19,"w":"connect","ph":"/kəˈnekt/","cn":"v. 连接；联系","t":260.61,"mt":261.59,"st":263.5,"rt":271.61,"next":273.5},{"i":20,"w":"conquer","ph":"/ˈkɒŋkə(r)/","cn":"v. 征服；占领","t":273.5,"mt":274.49,"st":276.44,"rt":284.4,"next":286.3}]},{"day":9,"file":"day09.mp3","dur":262.53,"words":[{"i":1,"w":"conscious","ph":"/ˈkɒnʃəs/","cn":"adj. 神志清醒的","t":1.73,"mt":2.84,"st":4.63,"rt":15.07,"next":17.09},{"i":2,"w":"consequence","ph":"/ˈkɒnsɪkwəns/","cn":"n. 结果；后果；影响","t":17.09,"mt":18.46,"st":21.22,"rt":33.63,"next":35.9},{"i":3,"w":"constant","ph":"/ˈkɒnstənt/","cn":"adj. 永恒的；不断的","t":35.9,"mt":36.95,"st":39.0,"rt":48.31,"next":50.26},{"i":4,"w":"construct","ph":"/kənˈstrʌkt/","cn":"v. 建造；构造","t":50.26,"mt":51.45,"st":53.33,"rt":63.76,"next":65.85},{"i":5,"w":"consult","ph":"/kənˈsʌlt/","cn":"v. 请教；咨询","t":65.85,"mt":66.94,"st":69.02,"rt":77.16,"next":79.15},{"i":6,"w":"consume","ph":"/kənˈsjuːm/","cn":"v. 消耗；花费","t":79.15,"mt":80.2,"st":82.18,"rt":90.17,"next":92.13},{"i":7,"w":"contact","ph":"/ˈkɒntækt/","cn":"n.&v. 接触；联系","t":92.13,"mt":93.26,"st":95.19,"rt":103.4,"next":105.43},{"i":8,"w":"contain","ph":"/kənˈteɪn/","cn":"v. 包含；容纳","t":105.43,"mt":106.5,"st":108.4,"rt":116.53,"next":118.51},{"i":9,"w":"context","ph":"/ˈkɒntekst/","cn":"n. 上下文；背景","t":118.51,"mt":119.73,"st":122.01,"rt":130.22,"next":132.34},{"i":10,"w":"continue","ph":"/kənˈtɪnjuː/","cn":"v. 连续；继续","t":132.34,"mt":133.4,"st":135.23,"rt":144.36,"next":146.32},{"i":11,"w":"contract","ph":"/ˈkɒntrækt/","cn":"n. 合同；契约","t":146.32,"mt":147.45,"st":149.42,"rt":158.74,"next":160.78},{"i":12,"w":"contrast","ph":"/ˈkɒntrɑːst/","cn":"v.&n. 对比","t":160.78,"mt":161.95,"st":162.97,"rt":172.28,"next":174.35},{"i":13,"w":"control","ph":"/kənˈtrəʊl/","cn":"v.&n. 控制","t":174.35,"mt":175.41,"st":176.44,"rt":184.6,"next":186.57},{"i":14,"w":"copy","ph":"/ˈkɒpi/","cn":"n. 复制品 v. 仿效","t":186.57,"mt":187.5,"st":189.73,"rt":194.6,"next":196.44},{"i":15,"w":"corner","ph":"/ˈkɔːnə(r)/","cn":"n. 角落","t":196.44,"mt":197.31,"st":198.42,"rt":205.31,"next":207.08},{"i":16,"w":"correct","ph":"/kəˈrekt/","cn":"adj. 正确的 v. 改正","t":207.08,"mt":208.09,"st":210.1,"rt":218.21,"next":220.11},{"i":17,"w":"cost","ph":"/kɒst/","cn":"n. 成本；费用 v. 花费","t":220.11,"mt":221.08,"st":223.81,"rt":228.61,"next":230.48},{"i":18,"w":"cough","ph":"/kɒf/","cn":"v.&n. 咳嗽","t":230.48,"mt":231.4,"st":232.51,"rt":238.41,"next":240.22},{"i":19,"w":"count","ph":"/kaʊnt/","cn":"v. 数数 n. 总数","t":240.22,"mt":241.12,"st":243.05,"rt":248.86,"next":250.66},{"i":20,"w":"courage","ph":"/ˈkʌrɪdʒ/","cn":"n. 勇气","t":250.66,"mt":251.6,"st":252.73,"rt":260.68,"next":262.53}]},{"day":10,"file":"day10.mp3","dur":213.85,"words":[{"i":1,"w":"crash","ph":"/kræʃ/","cn":"v.&n. 碰撞","t":1.7,"mt":2.68,"st":3.8,"rt":9.78,"next":11.66},{"i":2,"w":"crazy","ph":"/ˈkreɪzi/","cn":"adj. 疯狂的；狂热的","t":11.66,"mt":12.63,"st":14.75,"rt":20.77,"next":22.64},{"i":3,"w":"credit","ph":"/ˈkredɪt/","cn":"n. 信任；信用；学分","t":22.64,"mt":23.55,"st":26.43,"rt":33.35,"next":35.16},{"i":4,"w":"crime","ph":"/kraɪm/","cn":"n. 罪行","t":35.16,"mt":36.15,"st":37.32,"rt":43.11,"next":45.0},{"i":5,"w":"crisis","ph":"/ˈkraɪsɪs/","cn":"n. 危机；紧要关头","t":45.0,"mt":46.1,"st":48.44,"rt":55.53,"next":57.53},{"i":6,"w":"critical","ph":"/ˈkrɪtɪkl/","cn":"adj. 批评的；紧要的","t":57.53,"mt":58.53,"st":60.54,"rt":69.92,"next":71.82},{"i":7,"w":"crop","ph":"/krɒp/","cn":"n. 作物；庄稼","t":71.82,"mt":72.67,"st":74.48,"rt":79.23,"next":80.98},{"i":8,"w":"crowd","ph":"/kraʊd/","cn":"v. 聚集 n. 人群","t":80.98,"mt":81.86,"st":83.9,"rt":89.93,"next":91.72},{"i":9,"w":"crucial","ph":"/ˈkruːʃl/","cn":"adj. 关键性的","t":91.72,"mt":92.75,"st":94.18,"rt":102.31,"next":104.24},{"i":10,"w":"cruel","ph":"/ˈkruːəl/","cn":"adj. 残忍的","t":104.24,"mt":105.12,"st":106.29,"rt":112.04,"next":113.81},{"i":11,"w":"cure","ph":"/kjʊə(r)/","cn":"v.&n. 治疗","t":113.81,"mt":114.67,"st":115.77,"rt":120.36,"next":122.11},{"i":12,"w":"curious","ph":"/ˈkjʊəriəs/","cn":"adj. 好奇的","t":122.11,"mt":123.19,"st":124.38,"rt":132.41,"next":134.39},{"i":13,"w":"curse","ph":"/kɜːs/","cn":"v.&n. 诅咒","t":134.39,"mt":135.3,"st":136.34,"rt":142.09,"next":143.9},{"i":14,"w":"custom","ph":"/ˈkʌstəm/","cn":"n. 风俗；海关","t":143.9,"mt":144.88,"st":146.97,"rt":153.95,"next":155.83},{"i":15,"w":"daily","ph":"/ˈdeɪli/","cn":"adj. 每日的 n. 日报","t":155.83,"mt":156.66,"st":158.52,"rt":164.47,"next":166.19},{"i":16,"w":"danger","ph":"/ˈdeɪndʒə(r)/","cn":"n. 危险","t":166.19,"mt":167.15,"st":168.26,"rt":175.06,"next":176.91},{"i":17,"w":"date","ph":"/deɪt/","cn":"n. 日期 v. 约会","t":176.91,"mt":177.74,"st":179.62,"rt":184.22,"next":185.95},{"i":18,"w":"deaf","ph":"/def/","cn":"adj. 聋的；不愿听的","t":185.95,"mt":186.77,"st":188.8,"rt":193.37,"next":195.09},{"i":19,"w":"debate","ph":"/dɪˈbeɪt/","cn":"n.&v. 争论","t":195.09,"mt":196.02,"st":197.12,"rt":203.89,"next":205.73},{"i":20,"w":"debt","ph":"/det/","cn":"n. 债务","t":205.73,"mt":206.51,"st":207.56,"rt":212.16,"next":213.85}]},{"day":11,"file":"day11.mp3","dur":246.15,"words":[{"i":1,"w":"decade","ph":"/ˈdekeɪd/","cn":"n. 十年","t":1.87,"mt":2.86,"st":4.06,"rt":10.83,"next":12.72},{"i":2,"w":"decay","ph":"/dɪˈkeɪ/","cn":"v.&n. 腐烂","t":12.72,"mt":13.72,"st":14.79,"rt":20.66,"next":22.56},{"i":3,"w":"deep","ph":"/diːp/","cn":"adj. 深的；深刻的","t":22.56,"mt":23.31,"st":25.25,"rt":29.77,"next":31.43},{"i":4,"w":"defend","ph":"/dɪˈfend/","cn":"v. 防御；保卫","t":31.43,"mt":32.42,"st":34.22,"rt":40.94,"next":42.83},{"i":5,"w":"definition","ph":"/ˌdefɪˈnɪʃn/","cn":"n. 定义","t":42.83,"mt":44.0,"st":45.02,"rt":56.43,"next":58.5},{"i":6,"w":"delay","ph":"/dɪˈleɪ/","cn":"v.&n. 延迟","t":58.5,"mt":59.44,"st":60.61,"rt":66.47,"next":68.3},{"i":7,"w":"delete","ph":"/dɪˈliːt/","cn":"v. 删除","t":68.3,"mt":69.21,"st":70.43,"rt":77.18,"next":78.99},{"i":8,"w":"delicate","ph":"/ˈdelɪkət/","cn":"adj. 精致的；脆弱的","t":78.99,"mt":80.01,"st":82.04,"rt":91.18,"next":93.1},{"i":9,"w":"delight","ph":"/dɪˈlaɪt/","cn":"n. 高兴 v. 使高兴","t":93.1,"mt":94.02,"st":96.22,"rt":104.37,"next":106.18},{"i":10,"w":"deliver","ph":"/dɪˈlɪvə(r)/","cn":"v. 接生；传送；宣布","t":106.18,"mt":107.13,"st":109.98,"rt":117.88,"next":119.73},{"i":11,"w":"demand","ph":"/dɪˈmɑːnd/","cn":"v.&n. 要求","t":119.73,"mt":120.68,"st":121.86,"rt":128.63,"next":130.48},{"i":12,"w":"demonstrate","ph":"/ˈdemənstreɪt/","cn":"v. 证明；演示","t":130.48,"mt":131.74,"st":133.69,"rt":146.14,"next":148.29},{"i":13,"w":"depression","ph":"/dɪˈpreʃn/","cn":"n. 抑郁；萧条","t":148.29,"mt":149.41,"st":151.36,"rt":162.72,"next":164.73},{"i":14,"w":"deserve","ph":"/dɪˈzɜːv/","cn":"v. 值得；应得","t":164.73,"mt":165.66,"st":167.47,"rt":175.27,"next":177.1},{"i":15,"w":"design","ph":"/dɪˈzaɪn/","cn":"v.&n. 设计","t":177.1,"mt":178.13,"st":179.22,"rt":186.09,"next":188.02},{"i":16,"w":"desire","ph":"/dɪˈzaɪə(r)/","cn":"v.&n. 渴望","t":188.02,"mt":189.08,"st":190.12,"rt":196.93,"next":198.89},{"i":17,"w":"despair","ph":"/dɪˈspeə(r)/","cn":"v.&n. 绝望","t":198.89,"mt":199.88,"st":200.95,"rt":208.96,"next":210.86},{"i":18,"w":"destroy","ph":"/dɪˈstrɔɪ/","cn":"v. 破坏","t":210.86,"mt":211.98,"st":213.09,"rt":221.23,"next":223.25},{"i":19,"w":"detail","ph":"/ˈdiːteɪl/","cn":"n. 细节 v. 详述","t":223.25,"mt":224.28,"st":226.27,"rt":233.18,"next":235.12},{"i":20,"w":"detect","ph":"/dɪˈtekt/","cn":"v. 查明","t":235.12,"mt":236.16,"st":237.33,"rt":244.21,"next":246.15}]},{"day":12,"file":"day12.mp3","dur":281.87,"words":[{"i":1,"w":"determine","ph":"/dɪˈtɜːmɪn/","cn":"v. 决心；确定","t":1.89,"mt":2.94,"st":4.93,"rt":15.01,"next":16.96},{"i":2,"w":"device","ph":"/dɪˈvaɪs/","cn":"n. 设备","t":16.96,"mt":18.0,"st":19.05,"rt":25.85,"next":27.79},{"i":3,"w":"diary","ph":"/ˈdaɪəri/","cn":"n. 日记","t":27.79,"mt":28.75,"st":29.79,"rt":35.68,"next":37.54},{"i":4,"w":"dignity","ph":"/ˈdɪɡnəti/","cn":"n. 庄严；尊严","t":37.54,"mt":38.54,"st":40.52,"rt":48.73,"next":50.62},{"i":5,"w":"dirty","ph":"/ˈdɜːti/","cn":"adj. 脏的；下流的","t":50.62,"mt":51.48,"st":53.41,"rt":59.35,"next":61.1},{"i":6,"w":"disadvantage","ph":"/ˌdɪsədˈvɑːntɪdʒ/","cn":"n. 缺点；不利因素","t":61.1,"mt":62.48,"st":64.78,"rt":78.34,"next":80.61},{"i":7,"w":"discrimination","ph":"/dɪˌskrɪmɪˈneɪʃn/","cn":"n. 歧视；辨别","t":80.61,"mt":82.02,"st":83.96,"rt":100.02,"next":102.33},{"i":8,"w":"discuss","ph":"/dɪˈskʌs/","cn":"v. 讨论","t":102.33,"mt":103.43,"st":104.57,"rt":112.71,"next":114.72},{"i":9,"w":"disguise","ph":"/dɪsˈɡaɪz/","cn":"v. 假装；伪装","t":114.72,"mt":115.84,"st":117.84,"rt":126.96,"next":128.99},{"i":10,"w":"disorder","ph":"/dɪsˈɔːdə(r)/","cn":"n. 混乱；杂乱；失调","t":128.99,"mt":130.04,"st":132.91,"rt":142.0,"next":143.96},{"i":11,"w":"display","ph":"/dɪˈspleɪ/","cn":"v.&n. 陈列；展览","t":143.96,"mt":145.05,"st":146.85,"rt":155.1,"next":157.09},{"i":12,"w":"dispose","ph":"/dɪˈspəʊz/","cn":"v. 安排；处理","t":157.09,"mt":158.19,"st":160.06,"rt":168.14,"next":170.13},{"i":13,"w":"dispute","ph":"/dɪˈspjuːt/","cn":"v. 争执","t":170.13,"mt":171.21,"st":172.32,"rt":180.32,"next":182.3},{"i":14,"w":"distance","ph":"/ˈdɪstəns/","cn":"n. 距离","t":182.3,"mt":183.36,"st":184.46,"rt":193.67,"next":195.63},{"i":15,"w":"distinct","ph":"/dɪˈstɪŋkt/","cn":"adj. 有区别的","t":195.63,"mt":196.68,"st":198.07,"rt":207.4,"next":209.35},{"i":16,"w":"distinguish","ph":"/dɪˈstɪŋɡwɪʃ/","cn":"v. 区别；辨别","t":209.35,"mt":210.61,"st":212.52,"rt":225.25,"next":227.41},{"i":17,"w":"distribution","ph":"/ˌdɪstrɪˈbjuːʃn/","cn":"n. 分配","t":227.41,"mt":228.72,"st":229.85,"rt":243.57,"next":245.78},{"i":18,"w":"divide","ph":"/dɪˈvaɪd/","cn":"v. 分开","t":245.78,"mt":246.75,"st":247.96,"rt":254.77,"next":256.64},{"i":19,"w":"divorce","ph":"/dɪˈvɔːs/","cn":"n. 离婚","t":256.64,"mt":257.67,"st":258.76,"rt":266.75,"next":268.68},{"i":20,"w":"document","ph":"/ˈdɒkjumənt/","cn":"n. 文件","t":268.68,"mt":269.74,"st":270.83,"rt":279.91,"next":281.87}]},{"day":13,"file":"day13.mp3","dur":245.33,"words":[{"i":1,"w":"domestic","ph":"/dəˈmestɪk/","cn":"adj. 家庭的；国内的","t":1.96,"mt":3.04,"st":5.03,"rt":14.25,"next":16.23},{"i":2,"w":"donation","ph":"/dəʊˈneɪʃn/","cn":"n. 捐款；捐赠物","t":16.23,"mt":17.35,"st":19.57,"rt":28.75,"next":30.77},{"i":3,"w":"doubt","ph":"/daʊt/","cn":"n.&v. 怀疑","t":30.77,"mt":31.59,"st":32.69,"rt":38.42,"next":40.13},{"i":4,"w":"drama","ph":"/ˈdrɑːmə/","cn":"n. 戏剧","t":40.13,"mt":41.04,"st":42.1,"rt":47.84,"next":49.64},{"i":5,"w":"drop","ph":"/drɒp/","cn":"n. 滴；下降 v. 落下","t":49.64,"mt":50.51,"st":53.01,"rt":57.68,"next":59.45},{"i":6,"w":"drug","ph":"/drʌɡ/","cn":"n. 药物；毒品","t":59.45,"mt":60.31,"st":62.15,"rt":66.72,"next":68.49},{"i":7,"w":"dustbin","ph":"/ˈdʌstbɪn/","cn":"n. 垃圾箱","t":68.49,"mt":69.47,"st":70.81,"rt":78.84,"next":80.72},{"i":8,"w":"dynamic","ph":"/daɪˈnæmɪk/","cn":"adj. 动力的；有生气的","t":80.72,"mt":81.81,"st":84.05,"rt":92.24,"next":94.23},{"i":9,"w":"eager","ph":"/ˈiːɡə(r)/","cn":"adj. 热切的","t":94.23,"mt":95.08,"st":96.21,"rt":101.85,"next":103.59},{"i":10,"w":"earn","ph":"/ɜːn/","cn":"v. 赚得；获得","t":103.59,"mt":104.37,"st":106.18,"rt":110.75,"next":112.43},{"i":11,"w":"ease","ph":"/iːz/","cn":"n. 容易 v. 缓解","t":112.43,"mt":113.29,"st":115.13,"rt":119.69,"next":121.45},{"i":12,"w":"effort","ph":"/ˈefət/","cn":"n. 努力","t":121.45,"mt":122.39,"st":123.36,"rt":130.24,"next":132.07},{"i":13,"w":"elect","ph":"/ɪˈlekt/","cn":"v. 选举","t":132.07,"mt":133.03,"st":134.19,"rt":139.98,"next":141.83},{"i":14,"w":"electricity","ph":"/ɪˌlekˈtrɪsəti/","cn":"n. 电；电能","t":141.83,"mt":143.16,"st":144.85,"rt":157.62,"next":159.84},{"i":15,"w":"eliminate","ph":"/ɪˈlɪmɪneɪt/","cn":"v. 消除；消灭","t":159.84,"mt":161.07,"st":163.16,"rt":173.4,"next":175.52},{"i":16,"w":"embarrass","ph":"/ɪmˈbærəs/","cn":"v. 使尴尬","t":175.52,"mt":176.61,"st":177.9,"rt":188.15,"next":190.13},{"i":17,"w":"embrace","ph":"/ɪmˈbreɪs/","cn":"v. 拥抱；接纳","t":190.13,"mt":191.19,"st":193.02,"rt":200.95,"next":202.91},{"i":18,"w":"emergency","ph":"/iˈmɜːdʒənsi/","cn":"n. 紧急情况","t":202.91,"mt":204.14,"st":205.73,"rt":215.96,"next":218.09},{"i":19,"w":"emotion","ph":"/ɪˈməʊʃn/","cn":"n. 情感","t":218.09,"mt":219.16,"st":220.28,"rt":228.3,"next":230.27},{"i":20,"w":"emphasize","ph":"/ˈemfəsaɪz/","cn":"v. 强调","t":230.27,"mt":231.57,"st":232.74,"rt":243.13,"next":245.33}]},{"day":14,"file":"day14.mp3","dur":255.7,"words":[{"i":1,"w":"empty","ph":"/ˈempti/","cn":"adj. 空的 v. 掏空","t":1.93,"mt":2.89,"st":4.74,"rt":10.64,"next":12.5},{"i":2,"w":"encounter","ph":"/ɪnˈkaʊntə(r)/","cn":"v.&n. 遇见","t":12.5,"mt":13.62,"st":14.7,"rt":24.85,"next":26.87},{"i":3,"w":"endure","ph":"/ɪnˈdjʊə(r)/","cn":"v. 忍耐；容忍","t":26.87,"mt":27.78,"st":29.57,"rt":36.24,"next":38.05},{"i":4,"w":"enemy","ph":"/ˈenəmi/","cn":"n. 敌人","t":38.05,"mt":38.95,"st":40.0,"rt":45.76,"next":47.57},{"i":5,"w":"engage","ph":"/ɪnˈɡeɪdʒ/","cn":"v. 吸引；雇佣","t":47.57,"mt":48.62,"st":50.52,"rt":57.28,"next":59.23},{"i":6,"w":"enhance","ph":"/ɪnˈhɑːns/","cn":"v. 提高；增强","t":59.23,"mt":60.37,"st":62.36,"rt":70.41,"next":72.45},{"i":7,"w":"enjoy","ph":"/ɪnˈdʒɔɪ/","cn":"v. 欣赏；享受","t":72.45,"mt":73.48,"st":75.58,"rt":81.48,"next":83.42},{"i":8,"w":"enormous","ph":"/ɪˈnɔːməs/","cn":"adj. 巨大的","t":83.42,"mt":84.51,"st":85.62,"rt":94.68,"next":96.67},{"i":9,"w":"ensure","ph":"/ɪnˈʃʊə(r)/","cn":"v. 确保","t":96.67,"mt":97.67,"st":98.8,"rt":105.53,"next":107.44},{"i":10,"w":"entertain","ph":"/ˌentəˈteɪn/","cn":"v. 招待；使愉快","t":107.44,"mt":108.65,"st":110.79,"rt":121.0,"next":123.11},{"i":11,"w":"entrance","ph":"/ˈentrəns/","cn":"n. 入口；入学","t":123.11,"mt":124.21,"st":126.12,"rt":135.21,"next":137.2},{"i":12,"w":"environment","ph":"/ɪnˈvaɪrənmənt/","cn":"n. 环境","t":137.2,"mt":138.49,"st":139.61,"rt":151.99,"next":154.18},{"i":13,"w":"envy","ph":"/ˈenvi/","cn":"v.&n. 羡慕；妒忌","t":154.18,"mt":155.05,"st":156.88,"rt":161.57,"next":163.35},{"i":14,"w":"equal","ph":"/ˈiːkwəl/","cn":"adj. 平等的 v. 等于","t":163.35,"mt":164.25,"st":166.15,"rt":171.84,"next":173.64},{"i":15,"w":"equipment","ph":"/ɪˈkwɪpmənt/","cn":"n. 设备；器材","t":173.64,"mt":174.73,"st":176.71,"rt":186.86,"next":188.85},{"i":16,"w":"escape","ph":"/ɪˈskeɪp/","cn":"v.&n. 逃跑","t":188.85,"mt":189.86,"st":190.97,"rt":197.86,"next":199.78},{"i":17,"w":"essential","ph":"/ɪˈsenʃl/","cn":"adj. 必要的；本质的","t":199.78,"mt":200.9,"st":202.83,"rt":213.13,"next":215.16},{"i":18,"w":"establish","ph":"/ɪˈstæblɪʃ/","cn":"v. 建立；查实","t":215.16,"mt":216.38,"st":218.32,"rt":228.8,"next":230.92},{"i":19,"w":"estate","ph":"/ɪˈsteɪt/","cn":"n. 地产；遗产","t":230.92,"mt":231.94,"st":233.84,"rt":240.71,"next":242.63},{"i":20,"w":"estimate","ph":"/ˈestɪmeɪt/","cn":"v.&n. 估计","t":242.63,"mt":243.64,"st":244.66,"rt":253.79,"next":255.7}]},{"day":15,"file":"day15.mp3","dur":259.39,"words":[{"i":1,"w":"evidence","ph":"/ˈevɪdəns/","cn":"n. 迹象；证据","t":1.89,"mt":2.97,"st":4.8,"rt":13.77,"next":15.75},{"i":2,"w":"evolution","ph":"/ˌiːvəˈluːʃn/","cn":"n. 进化；演化","t":15.75,"mt":16.93,"st":18.82,"rt":29.04,"next":31.12},{"i":3,"w":"example","ph":"/ɪɡˈzɑːmpl/","cn":"n. 例子；榜样","t":31.12,"mt":32.27,"st":33.98,"rt":42.04,"next":44.09},{"i":4,"w":"exceed","ph":"/ɪkˈsiːd/","cn":"v. 超过；胜过","t":44.09,"mt":45.1,"st":47.01,"rt":53.87,"next":55.77},{"i":5,"w":"except","ph":"/ɪkˈsept/","cn":"prep. 除…之外","t":55.77,"mt":56.83,"st":58.43,"rt":65.44,"next":67.4},{"i":6,"w":"exchange","ph":"/ɪksˈtʃeɪndʒ/","cn":"v. 交换；交流","t":67.4,"mt":68.57,"st":70.54,"rt":79.83,"next":81.9},{"i":7,"w":"excite","ph":"/ɪkˈsaɪt/","cn":"v. 使兴奋","t":81.9,"mt":82.9,"st":84.26,"rt":91.27,"next":93.17},{"i":8,"w":"exhaust","ph":"/ɪɡˈzɔːst/","cn":"v. 耗尽 n. 废气","t":93.17,"mt":94.3,"st":96.32,"rt":104.52,"next":106.56},{"i":9,"w":"exist","ph":"/ɪɡˈzɪst/","cn":"v. 存在","t":106.56,"mt":107.6,"st":108.68,"rt":114.63,"next":116.57},{"i":10,"w":"exit","ph":"/ˈeksɪt/","cn":"n. 出口 v. 离去","t":116.57,"mt":117.51,"st":119.36,"rt":124.14,"next":125.98},{"i":11,"w":"expand","ph":"/ɪkˈspænd/","cn":"v. 扩大","t":125.98,"mt":127.11,"st":128.16,"rt":135.11,"next":137.14},{"i":12,"w":"expect","ph":"/ɪkˈspekt/","cn":"v. 期待；预计","t":137.14,"mt":138.26,"st":140.11,"rt":147.12,"next":149.14},{"i":13,"w":"expert","ph":"/ˈekspɜːt/","cn":"n. 专家 adj. 熟练的","t":149.14,"mt":150.18,"st":152.23,"rt":159.18,"next":161.12},{"i":14,"w":"explain","ph":"/ɪkˈspleɪn/","cn":"v. 解释","t":161.12,"mt":162.24,"st":163.33,"rt":171.49,"next":173.51},{"i":15,"w":"exploit","ph":"/ɪkˈsplɔɪt/","cn":"v. 开发；利用","t":173.51,"mt":174.68,"st":176.48,"rt":184.7,"next":186.76},{"i":16,"w":"explorer","ph":"/ɪkˈsplɔːrə(r)/","cn":"n. 探索者","t":186.76,"mt":187.88,"st":189.18,"rt":198.38,"next":200.4},{"i":17,"w":"expose","ph":"/ɪkˈspəʊz/","cn":"v. 暴露；露出","t":200.4,"mt":201.55,"st":203.37,"rt":210.34,"next":212.39},{"i":18,"w":"express","ph":"/ɪkˈspres/","cn":"v. 表达 n. 快车","t":212.39,"mt":213.52,"st":215.53,"rt":223.65,"next":225.68},{"i":19,"w":"extraordinary","ph":"/ɪkˈstrɔːdnri/","cn":"adj. 特别的；卓越的","t":225.68,"mt":227.09,"st":229.07,"rt":244.01,"next":246.33},{"i":20,"w":"extreme","ph":"/ɪkˈstriːm/","cn":"adj. 极端的 n. 极端","t":246.33,"mt":247.42,"st":249.42,"rt":257.39,"next":259.39}]},{"day":16,"file":"day16.mp3","dur":223.0,"words":[{"i":1,"w":"eyesight","ph":"/ˈaɪsaɪt/","cn":"n. 视力","t":1.93,"mt":2.96,"st":3.99,"rt":13.34,"next":15.26},{"i":2,"w":"face","ph":"/feɪs/","cn":"n. 脸；面貌 v. 面临","t":15.26,"mt":16.24,"st":18.79,"rt":23.44,"next":25.32},{"i":3,"w":"factor","ph":"/ˈfæktə(r)/","cn":"n. 因素","t":25.32,"mt":26.38,"st":27.43,"rt":34.43,"next":36.38},{"i":4,"w":"fair","ph":"/feə(r)/","cn":"adj. 公平的 n. 集市","t":36.38,"mt":37.24,"st":39.16,"rt":43.84,"next":45.6},{"i":5,"w":"faith","ph":"/feɪθ/","cn":"n. 信任","t":45.6,"mt":46.54,"st":47.65,"rt":53.6,"next":55.44},{"i":6,"w":"false","ph":"/fɔːls/","cn":"adj. 虚伪的；假的","t":55.44,"mt":56.44,"st":58.39,"rt":64.18,"next":66.09},{"i":7,"w":"familiar","ph":"/fəˈmɪliə(r)/","cn":"adj. 熟悉的","t":66.09,"mt":67.19,"st":68.39,"rt":77.61,"next":79.61},{"i":8,"w":"famous","ph":"/ˈfeɪməs/","cn":"adj. 著名的","t":79.61,"mt":80.63,"st":81.75,"rt":88.63,"next":90.55},{"i":9,"w":"fantastic","ph":"/fænˈtæstɪk/","cn":"adj. 奇异的；极好的","t":90.55,"mt":91.84,"st":93.94,"rt":104.38,"next":106.57},{"i":10,"w":"fascinate","ph":"/ˈfæsɪneɪt/","cn":"v. 使着迷","t":106.57,"mt":107.8,"st":109.19,"rt":119.54,"next":121.67},{"i":11,"w":"fatal","ph":"/ˈfeɪtl/","cn":"adj. 致命的","t":121.67,"mt":122.62,"st":123.75,"rt":129.59,"next":131.44},{"i":12,"w":"fate","ph":"/feɪt/","cn":"n. 命运","t":131.44,"mt":132.35,"st":133.45,"rt":138.07,"next":139.88},{"i":13,"w":"fault","ph":"/fɔːlt/","cn":"n. 错误；缺陷","t":139.88,"mt":140.82,"st":142.78,"rt":148.57,"next":150.41},{"i":14,"w":"favor","ph":"/ˈfeɪvə(r)/","cn":"v.&n. 赞同","t":150.41,"mt":151.37,"st":152.5,"rt":158.25,"next":160.1},{"i":15,"w":"fear","ph":"/fɪə(r)/","cn":"v.&n. 害怕","t":160.1,"mt":160.96,"st":162.13,"rt":166.72,"next":168.48},{"i":16,"w":"feature","ph":"/ˈfiːtʃə(r)/","cn":"n. 特色 v. 以…为特色","t":168.48,"mt":169.47,"st":172.06,"rt":179.91,"next":181.81},{"i":17,"w":"feed","ph":"/fiːd/","cn":"v. 喂养","t":181.81,"mt":182.7,"st":183.75,"rt":188.26,"next":190.05},{"i":18,"w":"fence","ph":"/fens/","cn":"n. 栅栏","t":190.05,"mt":191.06,"st":192.1,"rt":197.8,"next":199.72},{"i":19,"w":"festival","ph":"/ˈfestɪvl/","cn":"n. 节日","t":199.72,"mt":200.84,"st":201.88,"rt":211.06,"next":213.08},{"i":20,"w":"fetch","ph":"/fetʃ/","cn":"v. 取来","t":213.08,"mt":214.05,"st":215.21,"rt":221.13,"next":223.0}]},{"day":17,"file":"day17.mp3","dur":239.09,"words":[{"i":1,"w":"fierce","ph":"/fɪəs/","cn":"adj. 凶猛的；猛烈的","t":1.97,"mt":2.96,"st":5.02,"rt":11.87,"next":13.76},{"i":2,"w":"figure","ph":"/ˈfɪɡə(r)/","cn":"n. 数字；人物 v. 认为","t":13.76,"mt":14.79,"st":17.43,"rt":24.23,"next":26.16},{"i":3,"w":"finance","ph":"/ˈfaɪnæns/","cn":"n. 财政；金融","t":26.16,"mt":27.35,"st":29.32,"rt":37.34,"next":39.43},{"i":4,"w":"finger","ph":"/ˈfɪŋɡə(r)/","cn":"n. 手指","t":39.43,"mt":40.39,"st":41.52,"rt":48.37,"next":50.23},{"i":5,"w":"finish","ph":"/ˈfɪnɪʃ/","cn":"v. 完成 n. 结尾","t":50.23,"mt":51.23,"st":53.17,"rt":60.27,"next":62.17},{"i":6,"w":"flexible","ph":"/ˈfleksəbl/","cn":"adj. 灵活的","t":62.17,"mt":63.32,"st":64.47,"rt":73.71,"next":75.76},{"i":7,"w":"flight","ph":"/flaɪt/","cn":"n. 飞行；航班","t":75.76,"mt":76.7,"st":78.73,"rt":85.85,"next":87.7},{"i":8,"w":"flood","ph":"/flʌd/","cn":"n. 洪水 v. 泛滥；淹没","t":87.7,"mt":88.62,"st":91.4,"rt":97.22,"next":99.04},{"i":9,"w":"fluent","ph":"/ˈfluːənt/","cn":"adj. 流利的","t":99.04,"mt":99.97,"st":101.07,"rt":107.92,"next":109.75},{"i":10,"w":"focus","ph":"/ˈfəʊkəs/","cn":"n. 焦点 v. 集中","t":109.75,"mt":110.82,"st":112.78,"rt":118.61,"next":120.58},{"i":11,"w":"fool","ph":"/fuːl/","cn":"n. 傻瓜 v. 愚弄","t":120.58,"mt":121.45,"st":123.39,"rt":128.12,"next":129.89},{"i":12,"w":"force","ph":"/fɔːs/","cn":"n. 力量；军队 v. 强迫","t":129.89,"mt":130.89,"st":133.67,"rt":139.45,"next":141.35},{"i":13,"w":"foreign","ph":"/ˈfɒrən/","cn":"adj. 外国的；陌生的","t":141.35,"mt":142.34,"st":144.36,"rt":152.34,"next":154.23},{"i":14,"w":"forest","ph":"/ˈfɒrɪst/","cn":"n. 森林","t":154.23,"mt":155.29,"st":156.46,"rt":163.38,"next":165.34},{"i":15,"w":"forget","ph":"/fəˈɡet/","cn":"v. 忘记","t":165.34,"mt":166.3,"st":167.36,"rt":174.24,"next":176.1},{"i":16,"w":"formal","ph":"/ˈfɔːml/","cn":"adj. 正式的；形式的","t":176.1,"mt":177.07,"st":179.19,"rt":186.12,"next":188.0},{"i":17,"w":"fortunate","ph":"/ˈfɔːtʃənət/","cn":"adj. 幸运的","t":188.0,"mt":189.13,"st":190.36,"rt":200.56,"next":202.59},{"i":18,"w":"found","ph":"/faʊnd/","cn":"v. 建立；创办","t":202.59,"mt":203.53,"st":205.41,"rt":211.11,"next":212.94},{"i":19,"w":"framework","ph":"/ˈfreɪmwɜːk/","cn":"n. 框架；结构","t":212.94,"mt":214.07,"st":215.87,"rt":226.38,"next":228.4},{"i":20,"w":"freeze","ph":"/friːz/","cn":"v.&n. 冻结","t":228.4,"mt":229.39,"st":230.44,"rt":237.2,"next":239.09}]},{"day":18,"file":"day18.mp3","dur":253.75,"words":[{"i":1,"w":"frequent","ph":"/ˈfriːkwənt/","cn":"adj. 频繁的","t":1.9,"mt":2.95,"st":4.17,"rt":13.15,"next":15.1},{"i":2,"w":"friendly","ph":"/ˈfrendli/","cn":"adj. 友好的","t":15.1,"mt":16.13,"st":17.36,"rt":26.59,"next":28.52},{"i":3,"w":"frighten","ph":"/ˈfraɪtn/","cn":"v. 使惊吓","t":28.52,"mt":29.58,"st":30.96,"rt":40.21,"next":42.17},{"i":4,"w":"frustrate","ph":"/frʌˈstreɪt/","cn":"v. 使沮丧","t":42.17,"mt":43.36,"st":44.71,"rt":54.94,"next":57.04},{"i":5,"w":"fulfil","ph":"/fʊlˈfɪl/","cn":"v. 实现；完成；满足","t":57.04,"mt":58.09,"st":60.95,"rt":67.9,"next":69.85},{"i":6,"w":"function","ph":"/ˈfʌŋkʃn/","cn":"n. 功能 v. 运行","t":69.85,"mt":70.9,"st":72.88,"rt":82.08,"next":84.03},{"i":7,"w":"funeral","ph":"/ˈfjuːnərəl/","cn":"n. 葬礼","t":84.03,"mt":85.05,"st":86.09,"rt":94.01,"next":95.93},{"i":8,"w":"furthermore","ph":"/ˌfɜːðəˈmɔː(r)/","cn":"adv. 此外","t":95.93,"mt":97.11,"st":98.17,"rt":110.62,"next":112.7},{"i":9,"w":"gain","ph":"/ɡeɪn/","cn":"v. 获得 n. 好处","t":112.7,"mt":113.56,"st":115.48,"rt":120.16,"next":121.92},{"i":10,"w":"gallery","ph":"/ˈɡæləri/","cn":"n. 画廊；美术馆","t":121.92,"mt":122.91,"st":125.04,"rt":133.19,"next":135.08},{"i":11,"w":"gather","ph":"/ˈɡæðə(r)/","cn":"v.(使)聚集","t":135.08,"mt":135.95,"st":137.68,"rt":144.65,"next":146.42},{"i":12,"w":"gender","ph":"/ˈdʒendə(r)/","cn":"n. 性别","t":146.42,"mt":147.32,"st":148.48,"rt":155.22,"next":157.01},{"i":13,"w":"general","ph":"/ˈdʒenrəl/","cn":"adj. 普遍的 n. 将军","t":157.01,"mt":157.99,"st":160.07,"rt":167.98,"next":169.85},{"i":14,"w":"generation","ph":"/ˌdʒenəˈreɪʃn/","cn":"n. 产生；一代(人)","t":169.85,"mt":171.09,"st":173.6,"rt":184.9,"next":187.04},{"i":15,"w":"genius","ph":"/ˈdʒiːniəs/","cn":"n. 天才；天赋","t":187.04,"mt":188.07,"st":190.14,"rt":196.97,"next":198.91},{"i":16,"w":"gesture","ph":"/ˈdʒestʃə(r)/","cn":"n. 手势 v. 做手势","t":198.91,"mt":199.9,"st":202.19,"rt":210.09,"next":211.99},{"i":17,"w":"gifted","ph":"/ˈɡɪftɪd/","cn":"adj. 有天赋的","t":211.99,"mt":212.92,"st":214.34,"rt":221.22,"next":223.05},{"i":18,"w":"global","ph":"/ˈɡləʊbl/","cn":"adj. 全球的","t":223.05,"mt":223.99,"st":225.3,"rt":232.28,"next":234.12},{"i":19,"w":"glory","ph":"/ˈɡlɔːri/","cn":"n. 光荣；荣誉","t":234.12,"mt":235.02,"st":236.86,"rt":242.81,"next":244.61},{"i":20,"w":"goal","ph":"/ɡəʊl/","cn":"n. 目标；进球","t":244.61,"mt":245.39,"st":247.36,"rt":252.07,"next":253.75}]},{"day":19,"file":"day19.mp3","dur":227.48,"words":[{"i":1,"w":"goods","ph":"/ɡʊdz/","cn":"n. 商品；货物","t":1.96,"mt":2.81,"st":4.82,"rt":10.64,"next":12.39},{"i":2,"w":"graceful","ph":"/ˈɡreɪsfl/","cn":"adj. 优雅的","t":12.39,"mt":13.4,"st":14.55,"rt":23.66,"next":25.57},{"i":3,"w":"graduate","ph":"/ˈɡrædʒueɪt/","cn":"v. 毕业 n. 毕业生","t":25.57,"mt":26.63,"st":28.63,"rt":37.64,"next":39.59},{"i":4,"w":"grasp","ph":"/ɡrɑːsp/","cn":"v.&n. 抓紧；领会","t":39.59,"mt":40.5,"st":42.43,"rt":48.27,"next":50.08},{"i":5,"w":"gratitude","ph":"/ˈɡrætɪtjuːd/","cn":"n. 感谢","t":50.08,"mt":51.24,"st":52.29,"rt":62.48,"next":64.54},{"i":6,"w":"greedy","ph":"/ˈɡriːdi/","cn":"adj. 贪婪的","t":64.54,"mt":65.43,"st":66.56,"rt":73.42,"next":75.21},{"i":7,"w":"guarantee","ph":"/ˌɡærənˈtiː/","cn":"v.&n. 保证","t":75.21,"mt":76.37,"st":77.43,"rt":87.51,"next":89.57},{"i":8,"w":"guess","ph":"/ges/","cn":"v.&n. 猜测","t":89.57,"mt":90.42,"st":91.52,"rt":97.26,"next":99.01},{"i":9,"w":"guilty","ph":"/ˈɡɪlti/","cn":"adj. 有罪的；内疚的","t":99.01,"mt":99.96,"st":102.03,"rt":109.1,"next":110.94},{"i":10,"w":"habit","ph":"/ˈhæbɪt/","cn":"n. 习惯","t":110.94,"mt":111.88,"st":112.99,"rt":118.93,"next":120.76},{"i":11,"w":"hang","ph":"/hæŋ/","cn":"v. 悬挂；绞死","t":120.76,"mt":121.66,"st":123.65,"rt":128.42,"next":130.21},{"i":12,"w":"harmony","ph":"/ˈhɑːməni/","cn":"n. 协调；和谐","t":130.21,"mt":131.25,"st":133.3,"rt":141.55,"next":143.49},{"i":13,"w":"heal","ph":"/hiːl/","cn":"v. 治愈","t":143.49,"mt":144.3,"st":145.29,"rt":150.03,"next":151.74},{"i":14,"w":"heart","ph":"/hɑːt/","cn":"n. 心脏；中心","t":151.74,"mt":152.61,"st":154.6,"rt":160.45,"next":162.23},{"i":15,"w":"heaven","ph":"/ˈhevn/","cn":"n. 天堂","t":162.23,"mt":163.1,"st":164.31,"rt":171.15,"next":172.93},{"i":16,"w":"help","ph":"/help/","cn":"v.&n. 帮助","t":172.93,"mt":173.79,"st":174.79,"rt":179.56,"next":181.33},{"i":17,"w":"hesitate","ph":"/ˈhezɪteɪt/","cn":"v. 犹豫","t":181.33,"mt":182.53,"st":183.54,"rt":192.79,"next":194.9},{"i":18,"w":"high","ph":"/haɪ/","cn":"adj. 高的 adv. 高高地","t":194.9,"mt":195.77,"st":197.66,"rt":202.57,"next":204.35},{"i":19,"w":"history","ph":"/ˈhɪstri/","cn":"n. 历史(学)","t":204.35,"mt":205.31,"st":207.06,"rt":215.42,"next":217.29},{"i":20,"w":"hobby","ph":"/ˈhɒbi/","cn":"n. 业余爱好","t":217.29,"mt":218.21,"st":219.65,"rt":225.66,"next":227.48}]},{"day":20,"file":"day20.mp3","dur":248.69,"words":[{"i":1,"w":"hold","ph":"/həʊld/","cn":"v. 拿着；容纳；举办","t":1.9,"mt":2.74,"st":5.24,"rt":10.04,"next":11.79},{"i":2,"w":"honest","ph":"/ˈɒnɪst/","cn":"adj. 诚实的","t":11.79,"mt":12.75,"st":13.93,"rt":20.96,"next":22.83},{"i":3,"w":"horizon","ph":"/həˈraɪzn/","cn":"n. 地平线；眼界","t":22.83,"mt":23.93,"st":26.07,"rt":34.3,"next":36.3},{"i":4,"w":"horror","ph":"/ˈhɒrə(r)/","cn":"n. 恐惧","t":36.3,"mt":37.17,"st":38.17,"rt":45.19,"next":46.96},{"i":5,"w":"host","ph":"/həʊst/","cn":"n. 主人；主持人 v. 主办","t":46.96,"mt":47.9,"st":50.72,"rt":55.58,"next":57.43},{"i":6,"w":"human","ph":"/ˈhjuːmən/","cn":"n. 人类","t":57.43,"mt":58.37,"st":59.38,"rt":65.2,"next":67.04},{"i":7,"w":"humble","ph":"/ˈhʌmbl/","cn":"adj. 低下的；谦虚的","t":67.04,"mt":67.95,"st":70.07,"rt":76.98,"next":78.79},{"i":8,"w":"hurry","ph":"/ˈhʌri/","cn":"v.&n. 匆忙","t":78.79,"mt":79.65,"st":80.78,"rt":86.72,"next":88.48},{"i":9,"w":"identify","ph":"/aɪˈdentɪfaɪ/","cn":"v. 认出；确认","t":88.48,"mt":89.78,"st":91.67,"rt":100.93,"next":103.13},{"i":10,"w":"identity","ph":"/aɪˈdentəti/","cn":"n. 一致性；身份","t":103.13,"mt":104.3,"st":106.41,"rt":115.71,"next":117.78},{"i":11,"w":"illegal","ph":"/ɪˈliːɡl/","cn":"adj. 非法的","t":117.78,"mt":118.78,"st":120.01,"rt":128.11,"next":130.01},{"i":12,"w":"illusion","ph":"/ɪˈluːʒn/","cn":"n. 幻觉","t":130.01,"mt":131.03,"st":132.18,"rt":141.44,"next":143.36},{"i":13,"w":"imitate","ph":"/ˈɪmɪteɪt/","cn":"v. 模仿；伪造","t":143.36,"mt":144.47,"st":146.34,"rt":154.4,"next":156.41},{"i":14,"w":"immediate","ph":"/ɪˈmiːdiət/","cn":"adj. 立即的","t":156.41,"mt":157.46,"st":158.55,"rt":168.73,"next":170.67},{"i":15,"w":"immigrant","ph":"/ˈɪmɪɡrənt/","cn":"n. 移民","t":170.67,"mt":171.7,"st":172.79,"rt":183.11,"next":185.04},{"i":16,"w":"imply","ph":"/ɪmˈplaɪ/","cn":"v. 意指；暗示","t":185.04,"mt":186.13,"st":187.97,"rt":193.96,"next":195.95},{"i":17,"w":"import","ph":"/ɪmˈpɔːt/","cn":"v.&n. 进口","t":195.95,"mt":196.94,"st":198.03,"rt":205.02,"next":206.91},{"i":18,"w":"impression","ph":"/ɪmˈpreʃn/","cn":"n. 印象","t":206.91,"mt":208.04,"st":209.13,"rt":220.6,"next":222.63},{"i":19,"w":"improve","ph":"/ɪmˈpruːv/","cn":"v. 改善；提高","t":222.63,"mt":223.66,"st":225.55,"rt":233.53,"next":235.45},{"i":20,"w":"incident","ph":"/ˈɪnsɪdənt/","cn":"n. 事件","t":235.45,"mt":236.46,"st":237.59,"rt":246.78,"next":248.69}]},{"day":21,"file":"day21.mp3","dur":279.76,"words":[{"i":1,"w":"income","ph":"/ˈɪnkʌm/","cn":"n. 收入；收益","t":1.96,"mt":3.04,"st":4.95,"rt":11.87,"next":13.86},{"i":2,"w":"increase","ph":"/ɪnˈkriːs/","cn":"v.&n. 增长","t":13.86,"mt":14.97,"st":16.08,"rt":25.2,"next":27.21},{"i":3,"w":"incredible","ph":"/ɪnˈkredəbl/","cn":"adj. 难以置信的","t":27.21,"mt":28.38,"st":29.9,"rt":41.27,"next":43.33},{"i":4,"w":"indicate","ph":"/ˈɪndɪkeɪt/","cn":"v. 指出；指示","t":43.33,"mt":44.44,"st":46.31,"rt":55.5,"next":57.5},{"i":5,"w":"industry","ph":"/ˈɪndəstri/","cn":"n. 工业；行业；勤劳","t":57.5,"mt":58.58,"st":61.15,"rt":70.42,"next":72.39},{"i":6,"w":"infinite","ph":"/ˈɪnfɪnət/","cn":"adj. 无限的","t":72.39,"mt":73.4,"st":74.55,"rt":83.74,"next":85.64},{"i":7,"w":"inform","ph":"/ɪnˈfɔːm/","cn":"v. 通知；告发","t":85.64,"mt":86.72,"st":88.6,"rt":95.53,"next":97.51},{"i":8,"w":"injury","ph":"/ˈɪndʒəri/","cn":"n. 损伤；伤害","t":97.51,"mt":98.46,"st":100.58,"rt":107.62,"next":109.47},{"i":9,"w":"insist","ph":"/ɪnˈsɪst/","cn":"v. 坚决要求；坚持","t":109.47,"mt":110.53,"st":113.05,"rt":120.12,"next":122.08},{"i":10,"w":"inspire","ph":"/ɪnˈspaɪə(r)/","cn":"v. 鼓舞；启发","t":122.08,"mt":123.25,"st":125.05,"rt":133.12,"next":135.19},{"i":11,"w":"instead","ph":"/ɪnˈsted/","cn":"adv. 代替","t":135.19,"mt":136.21,"st":137.29,"rt":145.32,"next":147.24},{"i":12,"w":"instruct","ph":"/ɪnˈstrʌkt/","cn":"v. 指导；命令","t":147.24,"mt":148.41,"st":150.25,"rt":159.52,"next":161.58},{"i":13,"w":"insurance","ph":"/ɪnˈʃʊərəns/","cn":"n. 保险","t":161.58,"mt":162.78,"st":163.89,"rt":174.14,"next":176.23},{"i":14,"w":"integrity","ph":"/ɪnˈteɡrəti/","cn":"n. 正直","t":176.23,"mt":177.42,"st":178.52,"rt":188.95,"next":191.04},{"i":15,"w":"intense","ph":"/ɪnˈtens/","cn":"adj. 强烈的；剧烈的","t":191.04,"mt":192.17,"st":194.19,"rt":202.17,"next":204.2},{"i":16,"w":"interact","ph":"/ˌɪntərˈækt/","cn":"v. 相互作用；互动","t":204.2,"mt":205.32,"st":207.64,"rt":216.85,"next":218.87},{"i":17,"w":"interest","ph":"/ˈɪntrəst/","cn":"n. 兴趣；利息 v. 感兴趣","t":218.87,"mt":219.88,"st":222.9,"rt":232.04,"next":233.95},{"i":18,"w":"interfere","ph":"/ˌɪntəˈfɪə(r)/","cn":"v. 妨碍；干扰","t":233.95,"mt":235.05,"st":237.06,"rt":247.18,"next":249.17},{"i":19,"w":"interpret","ph":"/ɪnˈtɜːprɪt/","cn":"v. 解释；口译","t":249.17,"mt":250.29,"st":252.18,"rt":262.42,"next":264.43},{"i":20,"w":"interrupt","ph":"/ˌɪntəˈrʌpt/","cn":"v. 中断；打断","t":264.43,"mt":265.59,"st":267.46,"rt":277.7,"next":279.76}]},{"day":22,"file":"day22.mp3","dur":232.6,"words":[{"i":1,"w":"interval","ph":"/ˈɪntəvl/","cn":"n. 间隔；间歇","t":1.99,"mt":2.95,"st":4.92,"rt":14.06,"next":15.93},{"i":2,"w":"interview","ph":"/ˈɪntəvjuː/","cn":"v.&n. 采访；面试","t":15.93,"mt":16.96,"st":18.95,"rt":29.34,"next":31.28},{"i":3,"w":"intimate","ph":"/ˈɪntɪmət/","cn":"adj. 亲密的 n. 知己","t":31.28,"mt":32.24,"st":34.2,"rt":43.39,"next":45.25},{"i":4,"w":"invent","ph":"/ɪnˈvent/","cn":"v. 发明；编造","t":45.25,"mt":46.24,"st":48.2,"rt":55.06,"next":56.94},{"i":5,"w":"invest","ph":"/ɪnˈvest/","cn":"v. 投资","t":56.94,"mt":58.0,"st":59.09,"rt":65.99,"next":67.96},{"i":6,"w":"invite","ph":"/ɪnˈvaɪt/","cn":"v. 邀请","t":67.96,"mt":68.92,"st":70.1,"rt":76.99,"next":78.85},{"i":7,"w":"involve","ph":"/ɪnˈvɒlv/","cn":"v. 包含；涉及","t":78.85,"mt":79.84,"st":81.84,"rt":89.81,"next":91.7},{"i":8,"w":"isolate","ph":"/ˈaɪsəleɪt/","cn":"v. 隔离；孤立","t":91.7,"mt":92.81,"st":94.54,"rt":102.65,"next":104.65},{"i":9,"w":"jealous","ph":"/ˈdʒeləs/","cn":"adj. 妒忌的","t":104.65,"mt":105.58,"st":106.66,"rt":114.7,"next":116.53},{"i":10,"w":"journal","ph":"/ˈdʒɜːnl/","cn":"n. 定期刊物；日志","t":116.53,"mt":117.41,"st":119.7,"rt":127.76,"next":129.55},{"i":11,"w":"journey","ph":"/ˈdʒɜːni/","cn":"n. 旅行","t":129.55,"mt":130.44,"st":131.58,"rt":139.66,"next":141.45},{"i":12,"w":"juice","ph":"/dʒuːs/","cn":"n. 果汁","t":141.45,"mt":142.38,"st":143.43,"rt":149.23,"next":151.06},{"i":13,"w":"justify","ph":"/ˈdʒʌstɪfaɪ/","cn":"v. 证明…正当","t":151.06,"mt":152.23,"st":154.05,"rt":162.3,"next":164.37},{"i":14,"w":"keen","ph":"/kiːn/","cn":"adj. 热心的；渴望的","t":164.37,"mt":165.26,"st":167.24,"rt":171.87,"next":173.66},{"i":15,"w":"kind","ph":"/kaɪnd/","cn":"adj. 善良的 n. 种类","t":173.66,"mt":174.6,"st":176.56,"rt":181.32,"next":183.16},{"i":16,"w":"knock","ph":"/nɒk/","cn":"v.&n. 敲击","t":183.16,"mt":184.02,"st":185.2,"rt":191.24,"next":193.0},{"i":17,"w":"labor","ph":"/ˈleɪbə(r)/","cn":"n. 劳工；劳动","t":193.0,"mt":193.91,"st":195.81,"rt":201.63,"next":203.44},{"i":18,"w":"latter","ph":"/ˈlætə(r)/","cn":"adj. 后者的 pron. 后者","t":203.44,"mt":204.32,"st":206.29,"rt":213.22,"next":215.01},{"i":19,"w":"laugh","ph":"/lɑːf/","cn":"v. 笑","t":215.01,"mt":215.88,"st":216.79,"rt":222.66,"next":224.43},{"i":20,"w":"law","ph":"/lɔː/","cn":"n. 法律；法规","t":224.43,"mt":225.23,"st":227.11,"rt":230.9,"next":232.6}]},{"day":23,"file":"day23.mp3","dur":215.07,"words":[{"i":1,"w":"lay","ph":"/leɪ/","cn":"v. 放置；下蛋；铺设","t":2.05,"mt":2.92,"st":5.65,"rt":9.35,"next":11.12},{"i":2,"w":"lead","ph":"/liːd/","cn":"v. 领导；导致；引导","t":11.12,"mt":11.94,"st":14.54,"rt":19.15,"next":20.88},{"i":3,"w":"leaf","ph":"/liːf/","cn":"n. 叶子；一页","t":20.88,"mt":21.75,"st":23.52,"rt":28.15,"next":29.92},{"i":4,"w":"lecture","ph":"/ˈlektʃə(r)/","cn":"v. 讲座","t":29.92,"mt":30.92,"st":32.03,"rt":39.98,"next":41.88},{"i":5,"w":"leisure","ph":"/ˈleʒə(r)/","cn":"n. 空闲；悠闲","t":41.88,"mt":42.81,"st":44.88,"rt":52.81,"next":54.64},{"i":6,"w":"length","ph":"/leŋθ/","cn":"n. 长度","t":54.64,"mt":55.6,"st":56.66,"rt":63.68,"next":65.55},{"i":7,"w":"liar","ph":"/ˈlaɪə(r)/","cn":"n. 说谎者","t":65.55,"mt":66.47,"st":67.82,"rt":72.54,"next":74.37},{"i":8,"w":"liberal","ph":"/ˈlɪbərəl/","cn":"adj. 自由的；开明的","t":74.37,"mt":75.33,"st":77.32,"rt":85.37,"next":87.23},{"i":9,"w":"light","ph":"/laɪt/","cn":"n. 光 v. 点燃 adj. 轻的","t":87.23,"mt":88.07,"st":90.55,"rt":96.55,"next":98.29},{"i":10,"w":"likely","ph":"/ˈlaɪkli/","cn":"adj. 很可能的；有希望的","t":98.29,"mt":99.26,"st":101.75,"rt":108.91,"next":110.78},{"i":11,"w":"limit","ph":"/ˈlɪmɪt/","cn":"n.&v. 限制","t":110.78,"mt":111.67,"st":112.75,"rt":118.66,"next":120.44},{"i":12,"w":"liquid","ph":"/ˈlɪkwɪd/","cn":"n. 液体 adj. 液体的","t":120.44,"mt":121.4,"st":123.35,"rt":130.27,"next":132.12},{"i":13,"w":"literary","ph":"/ˈlɪtərəri/","cn":"adj. 文学上的，文学的","t":132.12,"mt":133.26,"st":135.61,"rt":144.9,"next":146.93},{"i":14,"w":"local","ph":"/ˈləʊkl/","cn":"adj. 当地的 n. 当地人","t":146.93,"mt":147.89,"st":149.99,"rt":155.92,"next":157.78},{"i":15,"w":"logic","ph":"/ˈlɒdʒɪk/","cn":"n. 逻辑；逻辑学","t":157.78,"mt":158.76,"st":160.8,"rt":166.72,"next":168.6},{"i":16,"w":"lonely","ph":"/ˈləʊnli/","cn":"adj. 孤独的","t":168.6,"mt":169.55,"st":170.58,"rt":177.63,"next":179.47},{"i":17,"w":"loose","ph":"/luːs/","cn":"adj. 松的","t":179.47,"mt":180.38,"st":181.39,"rt":187.21,"next":189.01},{"i":18,"w":"low","ph":"/ləʊ/","cn":"adj. 低的；低等","t":189.01,"mt":189.88,"st":191.51,"rt":195.32,"next":197.1},{"i":19,"w":"loyal","ph":"/ˈlɔɪəl/","cn":"adj. 忠诚的","t":197.1,"mt":197.99,"st":199.18,"rt":205.17,"next":206.97},{"i":20,"w":"lung","ph":"/lʌŋ/","cn":"n. 肺","t":206.97,"mt":207.82,"st":208.68,"rt":213.32,"next":215.07}]},{"day":24,"file":"day24.mp3","dur":250.63,"words":[{"i":1,"w":"machine","ph":"/məˈʃiːn/","cn":"n. 机器","t":2.03,"mt":3.09,"st":4.17,"rt":12.31,"next":14.27},{"i":2,"w":"magic","ph":"/ˈmædʒɪk/","cn":"n. 魔法 adj. 魔术的","t":14.27,"mt":15.26,"st":17.05,"rt":22.9,"next":24.79},{"i":3,"w":"magnificent","ph":"/mæɡˈnɪfɪsnt/","cn":"adj. 壮观的","t":24.79,"mt":26.09,"st":27.27,"rt":39.83,"next":42.03},{"i":4,"w":"mainland","ph":"/ˈmeɪnlænd/","cn":"n. 大陆","t":42.03,"mt":43.15,"st":44.13,"rt":53.29,"next":55.32},{"i":5,"w":"maintain","ph":"/meɪnˈteɪn/","cn":"v. 维持；维护","t":55.32,"mt":56.47,"st":58.36,"rt":67.56,"next":69.6},{"i":6,"w":"major","ph":"/ˈmeɪdʒə(r)/","cn":"adj. 主要的 n. 专业 v. 主修","t":69.6,"mt":70.53,"st":73.19,"rt":79.03,"next":80.85},{"i":7,"w":"manage","ph":"/ˈmænɪdʒ/","cn":"v. 管理；设法完成","t":80.85,"mt":81.86,"st":84.23,"rt":91.04,"next":92.95},{"i":8,"w":"manner","ph":"/ˈmænə(r)/","cn":"n. 方式；礼仪","t":92.95,"mt":93.85,"st":95.73,"rt":102.54,"next":104.33},{"i":9,"w":"manufacture","ph":"/ˌmænjuˈfæktʃə(r)/","cn":"v.&n. 制造","t":104.33,"mt":105.72,"st":106.78,"rt":119.16,"next":121.44},{"i":10,"w":"marry","ph":"/ˈmæri/","cn":"v. 嫁；娶；结婚","t":121.44,"mt":122.31,"st":124.59,"rt":130.47,"next":132.24},{"i":11,"w":"match","ph":"/mætʃ/","cn":"n. 比赛；对手；火柴 n.&v. 匹配","t":132.24,"mt":133.17,"st":136.77,"rt":142.75,"next":144.58},{"i":12,"w":"material","ph":"/məˈtɪəriəl/","cn":"n. 材料 adj. 物质的","t":144.58,"mt":145.73,"st":147.64,"rt":156.8,"next":158.85},{"i":13,"w":"mature","ph":"/məˈtʃʊə(r)/","cn":"adj. 成熟的","t":158.85,"mt":159.84,"st":160.96,"rt":167.75,"next":169.64},{"i":14,"w":"measure","ph":"/ˈmeʒə(r)/","cn":"v. 测量 n. 措施","t":169.64,"mt":170.53,"st":172.58,"rt":180.43,"next":182.21},{"i":15,"w":"media","ph":"/ˈmiːdiə/","cn":"n. 媒体","t":182.21,"mt":183.16,"st":184.21,"rt":189.91,"next":191.76},{"i":16,"w":"medicine","ph":"/ˈmedsn/","cn":"n. 药物；医学","t":191.76,"mt":192.79,"st":194.66,"rt":203.75,"next":205.68},{"i":17,"w":"mental","ph":"/ˈmentl/","cn":"adj. 精神的；心理的","t":205.68,"mt":206.62,"st":208.68,"rt":215.57,"next":217.4},{"i":18,"w":"mention","ph":"/ˈmenʃn/","cn":"v.&n. 提及","t":217.4,"mt":218.42,"st":219.52,"rt":227.53,"next":229.45},{"i":19,"w":"merit","ph":"/ˈmerɪt/","cn":"n. 优点 v. 值得","t":229.45,"mt":230.35,"st":232.23,"rt":238.0,"next":239.81},{"i":20,"w":"method","ph":"/ˈmeθəd/","cn":"n. 方法","t":239.81,"mt":240.72,"st":241.86,"rt":248.82,"next":250.63}]},{"day":25,"file":"day25.mp3","dur":241.45,"words":[{"i":1,"w":"mild","ph":"/maɪld/","cn":"adj. 温和的；轻微的","t":1.98,"mt":2.97,"st":5.0,"rt":9.7,"next":11.59},{"i":2,"w":"mineral","ph":"/ˈmɪnərəl/","cn":"n. 矿物质","t":11.59,"mt":12.51,"st":13.76,"rt":21.76,"next":23.58},{"i":3,"w":"minimum","ph":"/ˈmɪnɪməm/","cn":"n. 最小值 adj. 最低的","t":23.58,"mt":24.55,"st":26.77,"rt":34.76,"next":36.63},{"i":4,"w":"mission","ph":"/ˈmɪʃn/","cn":"n. 任务；使命","t":36.63,"mt":37.53,"st":39.42,"rt":47.58,"next":49.38},{"i":5,"w":"mix","ph":"/mɪks/","cn":"v. 混合","t":49.38,"mt":50.29,"st":51.45,"rt":55.14,"next":56.94},{"i":6,"w":"model","ph":"/ˈmɒdl/","cn":"n. 模型；模范；模特","t":56.94,"mt":57.83,"st":60.45,"rt":66.18,"next":67.97},{"i":7,"w":"modern","ph":"/ˈmɒdn/","cn":"adj. 现代的","t":67.97,"mt":68.94,"st":70.15,"rt":76.95,"next":78.82},{"i":8,"w":"modest","ph":"/ˈmɒdɪst/","cn":"adj. 谦虚的；适中的","t":78.82,"mt":79.83,"st":82.03,"rt":88.92,"next":90.83},{"i":9,"w":"moist","ph":"/mɔɪst/","cn":"adj. 潮湿的","t":90.83,"mt":91.77,"st":92.97,"rt":98.86,"next":100.7},{"i":10,"w":"monitor","ph":"/ˈmɒnɪtə(r)/","cn":"n. 班长；监视器 v. 监视","t":100.7,"mt":101.7,"st":104.64,"rt":112.73,"next":114.63},{"i":11,"w":"monument","ph":"/ˈmɒnjumənt/","cn":"n. 纪念碑","t":114.63,"mt":115.69,"st":116.93,"rt":125.97,"next":127.93},{"i":12,"w":"mood","ph":"/muːd/","cn":"n. 心情；气氛","t":127.93,"mt":128.76,"st":130.85,"rt":135.5,"next":137.23},{"i":13,"w":"moral","ph":"/ˈmɒrəl/","cn":"adj. 道德的","t":137.23,"mt":138.12,"st":139.18,"rt":145.0,"next":146.79},{"i":14,"w":"motivation","ph":"/ˌməʊtɪˈveɪʃn/","cn":"n. 动力；诱因","t":146.79,"mt":148.05,"st":149.85,"rt":161.32,"next":163.48},{"i":15,"w":"movement","ph":"/ˈmuːvmənt/","cn":"n. 运动；移动","t":163.48,"mt":164.46,"st":166.18,"rt":175.19,"next":177.06},{"i":16,"w":"mystery","ph":"/ˈmɪstri/","cn":"n. 神秘；奥秘","t":177.06,"mt":178.08,"st":179.86,"rt":188.13,"next":190.05},{"i":17,"w":"narrow","ph":"/ˈnærəʊ/","cn":"adj. 狭窄的；狭隘的","t":190.05,"mt":190.97,"st":193.19,"rt":200.29,"next":202.11},{"i":18,"w":"nature","ph":"/ˈneɪtʃə(r)/","cn":"n. 自然；天性；本质","t":202.11,"mt":203.08,"st":205.83,"rt":212.62,"next":214.48},{"i":19,"w":"neglect","ph":"/nɪˈɡlekt/","cn":"v.&n. 忽视","t":214.48,"mt":215.59,"st":216.66,"rt":224.68,"next":226.69},{"i":20,"w":"negotiate","ph":"/nɪˈɡəʊʃieɪt/","cn":"v. 谈判","t":226.69,"mt":227.95,"st":229.06,"rt":239.29,"next":241.45}]},{"day":26,"file":"day26.mp3","dur":248.26,"words":[{"i":1,"w":"nervous","ph":"/ˈnɜːvəs/","cn":"adj. 紧张不安的","t":2.02,"mt":2.99,"st":4.54,"rt":12.45,"next":14.32},{"i":2,"w":"neutral","ph":"/ˈnjuːtrəl/","cn":"adj. 中立的；中性的","t":14.32,"mt":15.3,"st":17.34,"rt":25.3,"next":27.18},{"i":3,"w":"noise","ph":"/nɔɪz/","cn":"n. 噪音","t":27.18,"mt":28.08,"st":29.22,"rt":35.01,"next":36.81},{"i":4,"w":"novel","ph":"/ˈnɒvl/","cn":"adj. 新颖的 n. 小说","t":36.81,"mt":37.7,"st":39.85,"rt":45.58,"next":47.37},{"i":5,"w":"obey","ph":"/əˈbeɪ/","cn":"v. 服从；遵从","t":47.37,"mt":48.32,"st":50.33,"rt":55.05,"next":56.9},{"i":6,"w":"object","ph":"/ˈɒbdʒɪkt/","cn":"n. 物体；目标 v. 反对","t":56.9,"mt":57.94,"st":60.61,"rt":67.6,"next":69.55},{"i":7,"w":"obligation","ph":"/ˌɒblɪˈɡeɪʃn/","cn":"n. 义务","t":69.55,"mt":70.81,"st":71.83,"rt":83.34,"next":85.5},{"i":8,"w":"observe","ph":"/əbˈzɜːv/","cn":"v. 观察；注意到","t":85.5,"mt":86.47,"st":88.46,"rt":96.36,"next":98.22},{"i":9,"w":"obstacle","ph":"/ˈɒbstəkl/","cn":"n. 障碍；干扰","t":98.22,"mt":99.35,"st":101.31,"rt":110.56,"next":112.59},{"i":10,"w":"obtain","ph":"/əbˈteɪn/","cn":"v. 获得","t":112.59,"mt":113.63,"st":114.73,"rt":121.68,"next":123.62},{"i":11,"w":"obvious","ph":"/ˈɒbviəs/","cn":"adj. 明显的","t":123.62,"mt":124.7,"st":125.92,"rt":133.93,"next":135.9},{"i":12,"w":"occasion","ph":"/əˈkeɪʒn/","cn":"n. 时刻；场合；时机","t":135.9,"mt":136.98,"st":139.8,"rt":149.13,"next":151.11},{"i":13,"w":"occupy","ph":"/ˈɒkjupaɪ/","cn":"v. 占用；占领","t":151.11,"mt":152.21,"st":154.09,"rt":161.21,"next":163.21},{"i":14,"w":"occur","ph":"/əˈkɜː(r)/","cn":"v. 发生；出现","t":163.21,"mt":164.15,"st":166.12,"rt":171.96,"next":173.8},{"i":15,"w":"ocean","ph":"/ˈəʊʃn/","cn":"n. 海洋","t":173.8,"mt":174.74,"st":175.87,"rt":181.64,"next":183.48},{"i":16,"w":"office","ph":"/ˈɒfɪs/","cn":"n. 办公室；办事处","t":183.48,"mt":184.48,"st":186.75,"rt":193.68,"next":195.58},{"i":17,"w":"operate","ph":"/ˈɒpəreɪt/","cn":"v. 运转；操作","t":195.58,"mt":196.66,"st":198.52,"rt":206.46,"next":208.44},{"i":18,"w":"opinion","ph":"/əˈpɪnjən/","cn":"n. 意见；看法","t":208.44,"mt":209.49,"st":211.45,"rt":219.56,"next":221.51},{"i":19,"w":"oppose","ph":"/əˈpəʊz/","cn":"v. 反对；反抗","t":221.51,"mt":222.55,"st":224.56,"rt":231.5,"next":233.44},{"i":20,"w":"optimism","ph":"/ˈɒptɪmɪzəm/","cn":"n. 乐观主义；乐观","t":233.44,"mt":234.63,"st":236.88,"rt":246.17,"next":248.26}]},{"day":27,"file":"day27.mp3","dur":254.08,"words":[{"i":1,"w":"option","ph":"/ˈɒpʃn/","cn":"n. 选项；可选择的事物","t":2.06,"mt":3.02,"st":5.83,"rt":12.83,"next":14.7},{"i":2,"w":"organ","ph":"/ˈɔːɡən/","cn":"n. 机关；器官；风琴","t":14.7,"mt":15.6,"st":18.52,"rt":24.29,"next":26.09},{"i":3,"w":"organize","ph":"/ˈɔːɡənaɪz/","cn":"v. 组织；安排","t":26.09,"mt":27.22,"st":29.11,"rt":38.27,"next":40.3},{"i":4,"w":"origin","ph":"/ˈɒrɪdʒɪn/","cn":"n. 起源；出身","t":40.3,"mt":41.31,"st":43.38,"rt":50.33,"next":52.25},{"i":5,"w":"outcome","ph":"/ˈaʊtkʌm/","cn":"n. 结果；成果","t":52.25,"mt":53.39,"st":55.26,"rt":63.26,"next":65.3},{"i":6,"w":"outline","ph":"/ˈaʊtlaɪn/","cn":"n. 轮廓；大纲","t":65.3,"mt":66.42,"st":68.3,"rt":76.3,"next":78.33},{"i":7,"w":"overcome","ph":"/ˌəʊvəˈkʌm/","cn":"v. 克服；战胜","t":78.33,"mt":79.55,"st":81.53,"rt":90.57,"next":92.69},{"i":8,"w":"overnight","ph":"/ˌəʊvəˈnaɪt/","cn":"adv. 在晚上；一夜间","t":92.69,"mt":93.78,"st":96.13,"rt":106.47,"next":108.46},{"i":9,"w":"own","ph":"/əʊn/","cn":"v. 拥有 adj. 自己的","t":108.46,"mt":109.28,"st":111.22,"rt":114.98,"next":116.71},{"i":10,"w":"pain","ph":"/peɪn/","cn":"n. 疼痛；痛苦","t":116.71,"mt":117.59,"st":119.52,"rt":124.22,"next":126.01},{"i":11,"w":"paint","ph":"/peɪnt/","cn":"n. 油漆；颜料 v. 涂漆；描绘","t":126.01,"mt":126.89,"st":130.45,"rt":136.3,"next":138.09},{"i":12,"w":"panic","ph":"/ˈpænɪk/","cn":"n. 恐慌","t":138.09,"mt":139.01,"st":140.13,"rt":146.02,"next":147.84},{"i":13,"w":"participate","ph":"/pɑːˈtɪsɪpeɪt/","cn":"v. 参与","t":147.84,"mt":149.25,"st":150.28,"rt":162.93,"next":165.24},{"i":14,"w":"particular","ph":"/pəˈtɪkjələ(r)/","cn":"adj. 特别的；特指的","t":165.24,"mt":166.45,"st":168.48,"rt":179.96,"next":182.08},{"i":15,"w":"partner","ph":"/ˈpɑːtnə(r)/","cn":"n. 伙伴；伴侣","t":182.08,"mt":183.03,"st":184.83,"rt":192.82,"next":194.67},{"i":16,"w":"passenger","ph":"/ˈpæsɪndʒə(r)/","cn":"n. 乘客","t":194.67,"mt":195.8,"st":196.91,"rt":207.13,"next":209.15},{"i":17,"w":"passion","ph":"/ˈpæʃn/","cn":"n. 激情","t":209.15,"mt":210.14,"st":211.27,"rt":219.42,"next":221.31},{"i":18,"w":"passport","ph":"/ˈpɑːspɔːt/","cn":"n. 护照","t":221.31,"mt":222.44,"st":223.47,"rt":232.78,"next":234.81},{"i":19,"w":"pay","ph":"/peɪ/","cn":"v. 支付；给予 n. 工资","t":234.81,"mt":235.66,"st":238.2,"rt":241.89,"next":243.63},{"i":20,"w":"peace","ph":"/piːs/","cn":"n. 和平；平静","t":243.63,"mt":244.55,"st":246.54,"rt":252.26,"next":254.08}]},{"day":28,"file":"day28.mp3","dur":261.98,"words":[{"i":1,"w":"peer","ph":"/pɪə(r)/","cn":"n. 同龄人；同辈","t":1.99,"mt":2.8,"st":4.88,"rt":9.42,"next":11.13},{"i":2,"w":"perception","ph":"/pəˈsepʃn/","cn":"n. 洞察力；感知","t":11.13,"mt":12.29,"st":14.33,"rt":25.75,"next":27.81},{"i":3,"w":"perform","ph":"/pəˈfɔːm/","cn":"v. 表演；执行；表现","t":27.81,"mt":28.88,"st":31.66,"rt":39.63,"next":41.61},{"i":4,"w":"period","ph":"/ˈpɪəriəd/","cn":"n. 一段时间","t":41.61,"mt":42.57,"st":44.11,"rt":50.97,"next":52.84},{"i":5,"w":"permanent","ph":"/ˈpɜːmənənt/","cn":"adj. 永久的；持久的","t":52.84,"mt":53.86,"st":56.01,"rt":66.17,"next":68.09},{"i":6,"w":"permit","ph":"/pəˈmɪt/","cn":"n. 许可证 v. 许可","t":68.09,"mt":69.0,"st":71.16,"rt":78.07,"next":79.88},{"i":7,"w":"persist","ph":"/pəˈsɪst/","cn":"v. 坚持","t":79.88,"mt":80.93,"st":82.11,"rt":90.23,"next":92.18},{"i":8,"w":"person","ph":"/ˈpɜːsn/","cn":"n. 人；个人","t":92.18,"mt":93.13,"st":94.81,"rt":101.71,"next":103.57},{"i":9,"w":"perspective","ph":"/pəˈspektɪv/","cn":"n. 观点；洞察力","t":103.57,"mt":104.74,"st":106.82,"rt":119.3,"next":121.38},{"i":10,"w":"persuade","ph":"/pəˈsweɪd/","cn":"v. 说服；劝说","t":121.38,"mt":122.46,"st":124.56,"rt":133.54,"next":135.51},{"i":11,"w":"phenomenon","ph":"/fəˈnɒmɪnən/","cn":"n. 现象","t":135.51,"mt":136.79,"st":137.97,"rt":149.36,"next":151.53},{"i":12,"w":"philosophy","ph":"/fəˈlɒsəfi/","cn":"n. 哲学","t":151.53,"mt":152.76,"st":153.87,"rt":165.78,"next":167.9},{"i":13,"w":"physical","ph":"/ˈfɪzɪkl/","cn":"adj. 物理的；身体的","t":167.9,"mt":168.98,"st":170.95,"rt":180.52,"next":182.5},{"i":14,"w":"pioneer","ph":"/ˌpaɪəˈnɪə(r)/","cn":"n. 先驱；开拓者","t":182.5,"mt":183.59,"st":185.82,"rt":193.76,"next":195.75},{"i":15,"w":"plain","ph":"/pleɪn/","cn":"adj. 朴素的；浅显的","t":195.75,"mt":196.63,"st":198.79,"rt":204.65,"next":206.43},{"i":16,"w":"plastic","ph":"/ˈplæstɪk/","cn":"n. 塑料 adj. 塑料的","t":206.43,"mt":207.48,"st":209.54,"rt":217.78,"next":219.74},{"i":17,"w":"please","ph":"/pliːz/","cn":"v. 使满意","t":219.74,"mt":220.67,"st":221.98,"rt":228.85,"next":230.68},{"i":18,"w":"plenty","ph":"/ˈplenti/","cn":"n. 大量","t":230.68,"mt":231.65,"st":232.72,"rt":239.78,"next":241.64},{"i":19,"w":"poem","ph":"/ˈpəʊɪm/","cn":"n. 诗","t":241.64,"mt":242.54,"st":243.49,"rt":248.11,"next":249.9},{"i":20,"w":"point","ph":"/pɔɪnt/","cn":"n. 要点；观点；分数 v. 指向","t":249.9,"mt":250.78,"st":254.34,"rt":260.21,"next":261.98}]},{"day":29,"file":"day29.mp3","dur":259.77,"words":[{"i":1,"w":"poison","ph":"/ˈpɔɪzn/","cn":"v. 毒害 n. 毒药","t":2.03,"mt":2.98,"st":4.75,"rt":11.76,"next":13.61},{"i":2,"w":"policy","ph":"/ˈpɒləsi/","cn":"n. 政策；方针","t":13.61,"mt":14.71,"st":16.68,"rt":23.87,"next":25.87},{"i":3,"w":"polish","ph":"/ˈpɒlɪʃ/","cn":"v. 擦光 n. 抛光剂","t":25.87,"mt":26.85,"st":29.05,"rt":36.21,"next":38.09},{"i":4,"w":"polite","ph":"/pəˈlaɪt/","cn":"adj. 有礼貌的","t":38.09,"mt":39.04,"st":40.36,"rt":47.33,"next":49.18},{"i":5,"w":"political","ph":"/pəˈlɪtɪkl/","cn":"adj. 政治的","t":49.18,"mt":50.28,"st":51.4,"rt":61.92,"next":63.92},{"i":6,"w":"pollute","ph":"/pəˈluːt/","cn":"v. 弄脏；污染","t":63.92,"mt":64.87,"st":66.64,"rt":74.69,"next":76.54},{"i":7,"w":"popular","ph":"/ˈpɒpjələ(r)/","cn":"adj. 流行的；受欢迎的","t":76.54,"mt":77.61,"st":79.95,"rt":88.0,"next":89.97},{"i":8,"w":"pose","ph":"/pəʊz/","cn":"v. 造成 n. 姿势","t":89.97,"mt":90.87,"st":92.85,"rt":97.52,"next":99.32},{"i":9,"w":"position","ph":"/pəˈzɪʃn/","cn":"n. 位置；地位；职位","t":99.32,"mt":100.37,"st":102.87,"rt":112.18,"next":114.13},{"i":10,"w":"possess","ph":"/pəˈzes/","cn":"v. 拥有","t":114.13,"mt":115.15,"st":116.25,"rt":124.4,"next":126.33},{"i":11,"w":"potential","ph":"/pəˈtenʃl/","cn":"n. 潜力 adj. 潜在的","t":126.33,"mt":127.49,"st":129.49,"rt":139.85,"next":141.91},{"i":12,"w":"poverty","ph":"/ˈpɒvəti/","cn":"n. 贫困","t":141.91,"mt":142.93,"st":144.04,"rt":152.16,"next":154.08},{"i":13,"w":"practice","ph":"/ˈpræktɪs/","cn":"n. 练习；实践 v. 练习","t":154.08,"mt":155.2,"st":158.14,"rt":167.41,"next":169.43},{"i":14,"w":"praise","ph":"/preɪz/","cn":"v.&n. 赞扬","t":169.43,"mt":170.34,"st":171.44,"rt":178.35,"next":180.17},{"i":15,"w":"precious","ph":"/ˈpreʃəs/","cn":"adj. 珍贵的；贵重的","t":180.17,"mt":181.22,"st":183.25,"rt":192.42,"next":194.37},{"i":16,"w":"precise","ph":"/prɪˈsaɪs/","cn":"adj. 精确的；准确的","t":194.37,"mt":195.55,"st":197.72,"rt":205.76,"next":207.83},{"i":17,"w":"predict","ph":"/prɪˈdɪkt/","cn":"v. 预言；预测；预告","t":207.83,"mt":208.9,"st":211.55,"rt":219.62,"next":221.59},{"i":18,"w":"prefer","ph":"/prɪˈfɜː(r)/","cn":"v. 更喜欢；宁愿","t":221.59,"mt":222.59,"st":224.78,"rt":231.56,"next":233.47},{"i":19,"w":"prepare","ph":"/prɪˈpeə(r)/","cn":"v. 准备","t":233.47,"mt":234.5,"st":235.53,"rt":243.45,"next":245.38},{"i":20,"w":"present","ph":"/prɪˈzent/","cn":"v. 呈现 adj. 目前的 n. 礼物；目前","t":245.38,"mt":246.32,"st":249.95,"rt":257.93,"next":259.77}]},{"day":30,"file":"day30.mp3","dur":268.48,"words":[{"i":1,"w":"pressure","ph":"/ˈpreʃə(r)/","cn":"n. 压力；压迫","t":1.96,"mt":2.92,"st":4.75,"rt":13.79,"next":15.65},{"i":2,"w":"pretend","ph":"/prɪˈtend/","cn":"v. 假装；装扮","t":15.65,"mt":16.71,"st":18.65,"rt":26.57,"next":28.53},{"i":3,"w":"prevent","ph":"/prɪˈvent/","cn":"v. 防止；预防","t":28.53,"mt":29.54,"st":31.51,"rt":39.42,"next":41.33},{"i":4,"w":"previous","ph":"/ˈpriːviəs/","cn":"adj. 以前的","t":41.33,"mt":42.41,"st":43.61,"rt":52.69,"next":54.67},{"i":5,"w":"primary","ph":"/ˈpraɪməri/","cn":"adj. 初级的；主要的","t":54.67,"mt":55.74,"st":57.73,"rt":65.9,"next":67.88},{"i":6,"w":"principle","ph":"/ˈprɪnsəpl/","cn":"n. 原理；原则","t":67.88,"mt":68.95,"st":70.8,"rt":81.19,"next":83.17},{"i":7,"w":"private","ph":"/ˈpraɪvət/","cn":"adj. 私人的；个人的","t":83.17,"mt":84.12,"st":86.09,"rt":94.09,"next":95.94},{"i":8,"w":"privilege","ph":"/ˈprɪvəlɪdʒ/","cn":"n. 特权；特殊的待遇","t":95.94,"mt":96.98,"st":99.48,"rt":109.69,"next":111.64},{"i":9,"w":"probable","ph":"/ˈprɒbəbl/","cn":"adj. 很可能变的；大概的","t":111.64,"mt":112.68,"st":115.2,"rt":124.33,"next":126.26},{"i":10,"w":"problem","ph":"/ˈprɒbləm/","cn":"n. 问题","t":126.26,"mt":127.28,"st":128.43,"rt":136.45,"next":138.36},{"i":11,"w":"proceed","ph":"/prəˈsiːd/","cn":"v. 继续进行；前进","t":138.36,"mt":139.38,"st":141.82,"rt":149.77,"next":151.69},{"i":12,"w":"process","ph":"/ˈprəʊses/","cn":"n. 过程；工序 v. 加工","t":151.69,"mt":152.8,"st":155.49,"rt":163.62,"next":165.62},{"i":13,"w":"product","ph":"/ˈprɒdʌkt/","cn":"n. 产品","t":165.62,"mt":166.61,"st":167.76,"rt":175.82,"next":177.71},{"i":14,"w":"professor","ph":"/prəˈfesə(r)/","cn":"n. 教授","t":177.71,"mt":178.82,"st":179.96,"rt":190.27,"next":192.28},{"i":15,"w":"profit","ph":"/ˈprɒfɪt/","cn":"v. 获利 n. 利润；益处","t":192.28,"mt":193.28,"st":195.88,"rt":202.88,"next":204.77},{"i":16,"w":"prospect","ph":"/ˈprɒspekt/","cn":"n. 景色；前景；展望","t":204.77,"mt":205.93,"st":208.69,"rt":217.96,"next":220.01},{"i":17,"w":"protect","ph":"/prəˈtekt/","cn":"v. 保护","t":220.01,"mt":221.1,"st":222.14,"rt":230.25,"next":232.24},{"i":18,"w":"protest","ph":"/prəˈtest/","cn":"v.&n. 抗议","t":232.24,"mt":233.37,"st":234.43,"rt":242.52,"next":244.55},{"i":19,"w":"publish","ph":"/ˈpʌblɪʃ/","cn":"v. 发布；出版","t":244.55,"mt":245.56,"st":247.41,"rt":255.61,"next":257.52},{"i":20,"w":"punish","ph":"/ˈpʌnɪʃ/","cn":"v. 惩罚","t":257.52,"mt":258.47,"st":259.58,"rt":266.63,"next":268.48}]},{"day":31,"file":"day31.mp3","dur":247.63,"words":[{"i":1,"w":"purchase","ph":"/ˈpɜːtʃəs/","cn":"v.&n. 购买","t":2.11,"mt":3.14,"st":4.19,"rt":13.43,"next":15.36},{"i":2,"w":"purpose","ph":"/ˈpɜːpəs/","cn":"n. 目的；意图","t":15.36,"mt":16.35,"st":18.16,"rt":26.15,"next":28.04},{"i":3,"w":"pursue","ph":"/pəˈsjuː/","cn":"v. 追求；从事","t":28.04,"mt":29.05,"st":31.03,"rt":37.81,"next":39.72},{"i":4,"w":"qualify","ph":"/ˈkwɒlɪfaɪ/","cn":"v. 使具有资格","t":39.72,"mt":40.87,"st":42.62,"rt":50.78,"next":52.82},{"i":5,"w":"quality","ph":"/ˈkwɒləti/","cn":"n. 质量；品质","t":52.82,"mt":53.84,"st":55.7,"rt":63.89,"next":65.81},{"i":6,"w":"quantity","ph":"/ˈkwɒntəti/","cn":"n. 数量；大量","t":65.81,"mt":66.87,"st":68.79,"rt":78.09,"next":80.05},{"i":7,"w":"quarrel","ph":"/ˈkwɒrəl/","cn":"v.&n. 争吵","t":80.05,"mt":80.98,"st":82.12,"rt":90.04,"next":91.87},{"i":8,"w":"raise","ph":"/reɪz/","cn":"v. 举起；抚养；筹集","t":91.87,"mt":92.75,"st":95.52,"rt":101.29,"next":103.07},{"i":9,"w":"range","ph":"/reɪndʒ/","cn":"n. 脉；排；范围 v.(在某范围内)变化","t":103.07,"mt":103.97,"st":108.71,"rt":114.41,"next":116.21},{"i":10,"w":"rapid","ph":"/ˈræpɪd/","cn":"adj. 快速的","t":116.21,"mt":117.15,"st":118.35,"rt":124.15,"next":125.99},{"i":11,"w":"rare","ph":"/reə(r)/","cn":"adj. 稀少的；稀薄的","t":125.99,"mt":126.81,"st":128.99,"rt":133.57,"next":135.29},{"i":12,"w":"reach","ph":"/riːtʃ/","cn":"v. 抵达；达到 n. 臂展","t":135.29,"mt":136.22,"st":138.73,"rt":144.6,"next":146.44},{"i":13,"w":"react","ph":"/riˈækt/","cn":"v. 反应；起作用","t":146.44,"mt":147.4,"st":149.6,"rt":155.39,"next":157.26},{"i":14,"w":"receive","ph":"/rɪˈsiːv/","cn":"v. 收到；接纳","t":157.26,"mt":158.27,"st":160.17,"rt":168.04,"next":169.95},{"i":15,"w":"recently","ph":"/ˈriːsntli/","cn":"adv. 最近","t":169.95,"mt":171.06,"st":172.12,"rt":181.38,"next":183.39},{"i":16,"w":"recommend","ph":"/ˌrekəˈmend/","cn":"v. 推荐；称赞","t":183.39,"mt":184.53,"st":186.46,"rt":196.61,"next":198.65},{"i":17,"w":"recover","ph":"/rɪˈkʌvə(r)/","cn":"v. 重新得到；恢复","t":198.65,"mt":199.66,"st":202.06,"rt":209.98,"next":211.88},{"i":18,"w":"reduce","ph":"/rɪˈdjuːs/","cn":"v. 减少；缩小","t":211.88,"mt":212.92,"st":214.98,"rt":221.71,"next":223.65},{"i":19,"w":"refresh","ph":"/rɪˈfreʃ/","cn":"v. 使恢复活力","t":223.65,"mt":224.74,"st":226.52,"rt":234.55,"next":236.54},{"i":20,"w":"refuse","ph":"/rɪˈfjuːz/","cn":"v. 拒绝","t":236.54,"mt":237.71,"st":238.81,"rt":245.55,"next":247.63}]},{"day":32,"file":"day32.mp3","dur":247.76,"words":[{"i":1,"w":"regard","ph":"/rɪˈɡɑːd/","cn":"v. 看待；凝视","t":2.18,"mt":3.17,"st":5.05,"rt":11.84,"next":13.73},{"i":2,"w":"regret","ph":"/rɪˈɡret/","cn":"v.&n. 遗憾；后悔","t":13.73,"mt":14.72,"st":16.69,"rt":23.49,"next":25.38},{"i":3,"w":"relevant","ph":"/ˈreləvənt/","cn":"adj. 相关的","t":25.38,"mt":26.42,"st":27.66,"rt":36.7,"next":38.64},{"i":4,"w":"reluctant","ph":"/rɪˈlʌktənt/","cn":"adj. 不愿的；勉强的","t":38.64,"mt":39.75,"st":41.83,"rt":52.12,"next":54.13},{"i":5,"w":"remain","ph":"/rɪˈmeɪn/","cn":"v. 剩下；仍然是","t":54.13,"mt":55.13,"st":57.31,"rt":64.16,"next":66.06},{"i":6,"w":"remember","ph":"/rɪˈmembə(r)/","cn":"v. 记得；回想起","t":66.06,"mt":67.08,"st":69.16,"rt":78.08,"next":80.0},{"i":7,"w":"remind","ph":"/rɪˈmaɪnd/","cn":"v. 提醒；使想起","t":80.0,"mt":81.03,"st":83.31,"rt":90.13,"next":92.06},{"i":8,"w":"repair","ph":"/rɪˈpeə(r)/","cn":"v.&n. 修理","t":92.06,"mt":93.05,"st":94.14,"rt":101.01,"next":102.89},{"i":9,"w":"rescue","ph":"/ˈreskjuː/","cn":"v.&n. 营救","t":102.89,"mt":103.89,"st":104.99,"rt":111.79,"next":113.69},{"i":10,"w":"respond","ph":"/rɪˈspɒnd/","cn":"v. 回答；答复","t":113.69,"mt":114.79,"st":116.61,"rt":124.61,"next":126.62},{"i":11,"w":"return","ph":"/rɪˈtɜːn/","cn":"v. 返回；归还 n. 回报","t":126.62,"mt":127.66,"st":130.53,"rt":137.32,"next":139.26},{"i":12,"w":"salary","ph":"/ˈsæləri/","cn":"n. 薪水","t":139.26,"mt":140.36,"st":141.58,"rt":148.68,"next":150.67},{"i":13,"w":"satisfy","ph":"/ˈsætɪsfaɪ/","cn":"v. 使满意","t":150.67,"mt":151.9,"st":153.21,"rt":161.5,"next":163.63},{"i":14,"w":"science","ph":"/ˈsaɪəns/","cn":"n. 科学","t":163.63,"mt":164.75,"st":165.89,"rt":173.96,"next":175.99},{"i":15,"w":"service","ph":"/ˈsɜːvɪs/","cn":"n. 服务；公共事业","t":175.99,"mt":177.03,"st":179.21,"rt":187.19,"next":189.14},{"i":16,"w":"settle","ph":"/ˈsetl/","cn":"v. 安定；定居；解决","t":189.14,"mt":190.06,"st":192.65,"rt":199.57,"next":201.39},{"i":17,"w":"shade","ph":"/ʃeɪd/","cn":"n. 荫凉处 v. 遮挡","t":201.39,"mt":202.3,"st":204.37,"rt":210.21,"next":212.02},{"i":18,"w":"shallow","ph":"/ˈʃæləʊ/","cn":"adj. 浅的；肤浅的","t":212.02,"mt":213.06,"st":215.06,"rt":223.55,"next":225.49},{"i":19,"w":"sharp","ph":"/ʃɑːp/","cn":"adj. 锋利的；尖锐的","t":225.49,"mt":226.41,"st":228.44,"rt":234.39,"next":236.22},{"i":20,"w":"shock","ph":"/ʃɒk/","cn":"n. 震动；冲击 v. 震惊","t":236.22,"mt":237.15,"st":239.83,"rt":245.93,"next":247.76}]},{"day":33,"file":"day33.mp3","dur":257.71,"words":[{"i":1,"w":"shoulder","ph":"/ˈʃəʊldə(r)/","cn":"n. 肩膀 v. 肩负","t":2.25,"mt":3.27,"st":5.17,"rt":14.36,"next":16.29},{"i":2,"w":"size","ph":"/saɪz/","cn":"n. 尺码；规模","t":16.29,"mt":17.29,"st":19.1,"rt":23.82,"next":25.73},{"i":3,"w":"smell","ph":"/smel/","cn":"n. 气味 v. 闻到；闻起来","t":25.73,"mt":26.66,"st":29.58,"rt":35.41,"next":37.24},{"i":4,"w":"smoke","ph":"/sməʊk/","cn":"n. 烟 v. 抽烟","t":37.24,"mt":38.22,"st":39.93,"rt":45.79,"next":47.67},{"i":5,"w":"spare","ph":"/speə(r)/","cn":"adj. 空闲的 v. 抽出","t":47.67,"mt":48.62,"st":50.75,"rt":56.52,"next":58.37},{"i":6,"w":"speak","ph":"/spiːk/","cn":"v. 演讲；讲话","t":58.37,"mt":59.38,"st":61.34,"rt":67.22,"next":69.13},{"i":7,"w":"speed","ph":"/spiːd/","cn":"n. 速度 v. 加速","t":69.13,"mt":70.11,"st":71.95,"rt":77.64,"next":79.52},{"i":8,"w":"spread","ph":"/spred/","cn":"v.&n. 传播","t":79.52,"mt":80.48,"st":81.59,"rt":88.46,"next":90.33},{"i":9,"w":"starve","ph":"/stɑːv/","cn":"v.(使)挨饿","t":90.33,"mt":91.32,"st":92.97,"rt":99.84,"next":101.73},{"i":10,"w":"statistic","ph":"/stəˈtɪstɪk/","cn":"n. 统计数据；统计学","t":101.73,"mt":102.98,"st":105.5,"rt":116.06,"next":118.21},{"i":11,"w":"stimulate","ph":"/ˈstɪmjuleɪt/","cn":"v. 刺激；促进","t":118.21,"mt":119.43,"st":121.29,"rt":131.6,"next":133.71},{"i":12,"w":"strategic","ph":"/strəˈtiːdʒɪk/","cn":"adj. 关键的；战略上的","t":133.71,"mt":135.0,"st":137.31,"rt":147.69,"next":149.88},{"i":13,"w":"structure","ph":"/ˈstrʌktʃə(r)/","cn":"n. 结构","t":149.88,"mt":151.0,"st":152.05,"rt":162.29,"next":164.31},{"i":14,"w":"sudden","ph":"/ˈsʌdən/","cn":"adj. 突然的；意外的","t":164.31,"mt":165.27,"st":167.23,"rt":174.0,"next":175.86},{"i":15,"w":"suggest","ph":"/səˈdʒest/","cn":"v. 建议；暗示","t":175.86,"mt":177.06,"st":178.92,"rt":186.94,"next":189.04},{"i":16,"w":"suicide","ph":"/ˈsuːɪsaɪd/","cn":"n. 自杀；自杀案件","t":189.04,"mt":190.32,"st":192.58,"rt":200.6,"next":202.77},{"i":17,"w":"supervise","ph":"/ˈsuːpəvaɪz/","cn":"v. 监督；管理","t":202.77,"mt":204.09,"st":205.87,"rt":216.04,"next":218.26},{"i":18,"w":"support","ph":"/səˈpɔːt/","cn":"v.&n. 支持","t":218.26,"mt":219.33,"st":220.47,"rt":228.56,"next":230.53},{"i":19,"w":"surround","ph":"/səˈraʊnd/","cn":"v. 包围；环绕","t":230.53,"mt":231.6,"st":233.45,"rt":242.48,"next":244.45},{"i":20,"w":"survive","ph":"/səˈvaɪv/","cn":"v. 幸存；幸免于","t":244.45,"mt":245.51,"st":247.85,"rt":255.75,"next":257.71}]},{"day":34,"file":"day34.mp3","dur":250.24,"words":[{"i":1,"w":"suspect","ph":"/səˈspekt/","cn":"v. 怀疑 n. 嫌疑犯","t":2.22,"mt":3.37,"st":5.5,"rt":13.59,"next":15.64},{"i":2,"w":"symbol","ph":"/ˈsɪmbl/","cn":"n. 符号；象征","t":15.64,"mt":16.58,"st":18.63,"rt":25.73,"next":27.57},{"i":3,"w":"symptom","ph":"/ˈsɪmptəm/","cn":"n. 症状","t":27.57,"mt":28.64,"st":29.73,"rt":37.98,"next":39.94},{"i":4,"w":"system","ph":"/ˈsɪstəm/","cn":"n. 系统；制度","t":39.94,"mt":40.98,"st":42.75,"rt":49.82,"next":51.76},{"i":5,"w":"technical","ph":"/ˈteknɪkl/","cn":"adj. 技术的；工艺的","t":51.76,"mt":52.87,"st":54.78,"rt":65.3,"next":67.32},{"i":6,"w":"temperature","ph":"/ˈtemprətʃə(r)/","cn":"n. 温度；体温","t":67.32,"mt":68.42,"st":70.21,"rt":82.52,"next":84.53},{"i":7,"w":"temporary","ph":"/ˈtemprəri/","cn":"adj. 暂时的","t":84.53,"mt":85.71,"st":86.9,"rt":97.27,"next":99.35},{"i":8,"w":"terror","ph":"/ˈterə(r)/","cn":"n. 恐怖；恐惧","t":99.35,"mt":100.26,"st":101.99,"rt":108.86,"next":110.67},{"i":9,"w":"theory","ph":"/ˈθɪəri/","cn":"n. 理论；原理","t":110.67,"mt":111.56,"st":113.39,"rt":120.5,"next":122.29},{"i":10,"w":"thick","ph":"/θɪk/","cn":"adj. 厚的；稠的；浓的","t":122.29,"mt":123.09,"st":125.44,"rt":131.55,"next":133.26},{"i":11,"w":"thirst","ph":"/θɜːst/","cn":"n. 口渴；渴望","t":133.26,"mt":134.21,"st":136.09,"rt":143.24,"next":145.09},{"i":12,"w":"threaten","ph":"/ˈθretn/","cn":"v. 恐吓；威胁","t":145.09,"mt":146.11,"st":148.0,"rt":157.17,"next":159.09},{"i":13,"w":"thrill","ph":"/θrɪl/","cn":"v. 使兴奋 n. 兴奋","t":159.09,"mt":160.01,"st":162.24,"rt":169.4,"next":171.21},{"i":14,"w":"tight","ph":"/taɪt/","cn":"adj. 紧的；紧身的","t":171.21,"mt":172.06,"st":173.95,"rt":179.94,"next":181.68},{"i":15,"w":"tiny","ph":"/ˈtaɪni/","cn":"adj. 极小的","t":181.68,"mt":182.6,"st":183.83,"rt":188.67,"next":190.49},{"i":16,"w":"tolerant","ph":"/ˈtɒlərənt/","cn":"adj. 容忍的","t":190.49,"mt":191.56,"st":192.72,"rt":201.9,"next":203.87},{"i":17,"w":"torture","ph":"/ˈtɔːtʃə(r)/","cn":"v.&n. 拷打；折磨","t":203.87,"mt":204.83,"st":206.65,"rt":214.61,"next":216.47},{"i":18,"w":"trade","ph":"/treɪd/","cn":"v.&n. 贸易","t":216.47,"mt":217.34,"st":218.4,"rt":224.12,"next":225.89},{"i":19,"w":"traffic","ph":"/ˈtræfɪk/","cn":"n. 交通","t":225.89,"mt":226.91,"st":228.05,"rt":236.19,"next":238.11},{"i":20,"w":"tragedy","ph":"/ˈtrædʒədi/","cn":"n. 悲剧","t":238.11,"mt":239.18,"st":240.19,"rt":248.28,"next":250.24}]},{"day":35,"file":"day35.mp3","dur":233.6,"words":[{"i":1,"w":"translate","ph":"/trænzˈleɪt/","cn":"v. 翻译","t":2.19,"mt":3.37,"st":4.46,"rt":14.79,"next":16.87},{"i":2,"w":"transport","ph":"/trænˈspɔːt/","cn":"v.&n. 运输","t":16.87,"mt":18.12,"st":19.22,"rt":29.61,"next":31.77},{"i":3,"w":"trap","ph":"/træp/","cn":"n. 陷阱 v. 诱捕","t":31.77,"mt":32.61,"st":34.54,"rt":39.25,"next":40.99},{"i":4,"w":"treat","ph":"/triːt/","cn":"v. 对待；治疗；款待","t":40.99,"mt":41.89,"st":44.54,"rt":50.31,"next":52.11},{"i":5,"w":"tremble","ph":"/ˈtrembl/","cn":"v. 发抖；颤抖","t":52.11,"mt":53.05,"st":54.95,"rt":62.89,"next":64.74},{"i":6,"w":"trend","ph":"/trend/","cn":"n. 趋势；倾向","t":64.74,"mt":65.62,"st":67.63,"rt":73.35,"next":75.13},{"i":7,"w":"trick","ph":"/trɪk/","cn":"n. 诡计 v. 哄骗","t":75.13,"mt":76.0,"st":77.91,"rt":83.9,"next":85.66},{"i":8,"w":"triumph","ph":"/ˈtraɪʌmf/","cn":"n. 胜利；杰出的成就","t":85.66,"mt":86.77,"st":89.17,"rt":97.32,"next":99.33},{"i":9,"w":"troop","ph":"/truːp/","cn":"n. 部队；一队","t":99.33,"mt":100.22,"st":101.98,"rt":107.84,"next":109.63},{"i":10,"w":"tropical","ph":"/ˈtrɒpɪkl/","cn":"adj. 热带的","t":109.63,"mt":110.74,"st":111.82,"rt":121.15,"next":123.16},{"i":11,"w":"troublesome","ph":"/ˈtrʌblsəm/","cn":"adj. 令人烦恼的","t":123.16,"mt":124.27,"st":125.92,"rt":138.34,"next":140.35},{"i":12,"w":"trousers","ph":"/ˈtraʊzəz/","cn":"n. 裤子","t":140.35,"mt":141.46,"st":142.46,"rt":151.6,"next":153.6},{"i":13,"w":"truck","ph":"/trʌk/","cn":"n. 卡车","t":153.6,"mt":154.52,"st":155.71,"rt":161.62,"next":163.44},{"i":14,"w":"truth","ph":"/truːθ/","cn":"n. 真实；真相；真理","t":163.44,"mt":164.36,"st":167.06,"rt":172.96,"next":174.78},{"i":15,"w":"tune","ph":"/tjuːn/","cn":"n. 曲调","t":174.78,"mt":175.65,"st":176.74,"rt":181.3,"next":183.06},{"i":16,"w":"turkey","ph":"/ˈtɜːki/","cn":"n. 火鸡","t":183.06,"mt":184.0,"st":185.12,"rt":192.14,"next":193.98},{"i":17,"w":"turn","ph":"/tɜːn/","cn":"v. 转动；变得 n. 轮到","t":193.98,"mt":194.85,"st":197.42,"rt":202.05,"next":203.82},{"i":18,"w":"twice","ph":"/twaɪs/","cn":"adv. 两次；两倍","t":203.82,"mt":204.83,"st":206.72,"rt":212.78,"next":214.69},{"i":19,"w":"twin","ph":"/twɪn/","cn":"adj. 双的 n. 双胞胎","t":214.69,"mt":215.54,"st":217.75,"rt":222.68,"next":224.43},{"i":20,"w":"type","ph":"/taɪp/","cn":"n. 类型 v. 打字","t":224.43,"mt":225.23,"st":227.13,"rt":231.9,"next":233.6}]},{"day":36,"file":"day36.mp3","dur":256.15,"words":[{"i":1,"w":"ugly","ph":"/ˈʌɡli/","cn":"adj. 丑陋的；险恶的","t":2.21,"mt":3.12,"st":5.24,"rt":10.01,"next":11.82},{"i":2,"w":"ultimate","ph":"/ˈʌltɪmət/","cn":"adj. 最终的；基本的","t":11.82,"mt":12.86,"st":14.89,"rt":24.03,"next":25.97},{"i":3,"w":"umbrella","ph":"/ʌmˈbrelə/","cn":"n. 伞；保护伞","t":25.97,"mt":27.02,"st":28.96,"rt":38.04,"next":39.99},{"i":4,"w":"undergo","ph":"/ˌʌndəˈɡəʊ/","cn":"v. 经历；遭受","t":39.99,"mt":41.1,"st":42.92,"rt":50.79,"next":52.8},{"i":5,"w":"underground","ph":"/ˌʌndəˈɡraʊnd/","cn":"adj. 地下的 n. 地铁","t":52.8,"mt":54.08,"st":56.01,"rt":68.27,"next":70.44},{"i":6,"w":"underline","ph":"/ˌʌndəˈlaɪn/","cn":"v. 在…下划线；强调","t":70.44,"mt":71.61,"st":74.43,"rt":84.52,"next":86.59},{"i":7,"w":"undertake","ph":"/ˌʌndəˈteɪk/","cn":"v. 承担；从事；负责","t":86.59,"mt":87.78,"st":90.57,"rt":100.73,"next":102.82},{"i":8,"w":"undo","ph":"/ʌnˈduː/","cn":"v. 松开；解开","t":102.82,"mt":103.76,"st":105.88,"rt":110.46,"next":112.3},{"i":9,"w":"uniform","ph":"/ˈjuːnɪfɔːm/","cn":"adj. 统一的 n. 制服","t":112.3,"mt":113.5,"st":115.48,"rt":123.47,"next":125.56},{"i":10,"w":"union","ph":"/ˈjuːniən/","cn":"n. 联合；协会；同盟","t":125.56,"mt":126.49,"st":129.34,"rt":135.08,"next":136.91},{"i":11,"w":"unit","ph":"/ˈjuːnɪt/","cn":"n. 单位；单元；元件","t":136.91,"mt":137.78,"st":140.52,"rt":145.18,"next":146.94},{"i":12,"w":"universe","ph":"/ˈjuːnɪvɜːs/","cn":"n. 宇宙","t":146.94,"mt":148.04,"st":149.08,"rt":158.06,"next":160.05},{"i":13,"w":"university","ph":"/ˌjuːnɪˈvɜːsəti/","cn":"n. 大学","t":160.05,"mt":161.31,"st":162.44,"rt":173.91,"next":176.07},{"i":14,"w":"unless","ph":"/ənˈles/","cn":"conj. 除非；如果不","t":176.07,"mt":177.13,"st":179.15,"rt":186.05,"next":188.0},{"i":15,"w":"until","ph":"/ənˈtɪl/","cn":"conj. 直到","t":188.0,"mt":188.94,"st":189.97,"rt":195.79,"next":197.63},{"i":16,"w":"upset","ph":"/ʌpˈset/","cn":"v. 使沮丧 adj. 沮丧的","t":197.63,"mt":198.63,"st":200.87,"rt":206.63,"next":208.53},{"i":17,"w":"upstairs","ph":"/ˌʌpˈsteəz/","cn":"adv. 在楼上","t":208.53,"mt":209.68,"st":211.0,"rt":220.24,"next":222.3},{"i":18,"w":"urban","ph":"/ˈɜːbən/","cn":"adj. 城市的","t":222.3,"mt":223.17,"st":224.34,"rt":230.04,"next":231.81},{"i":19,"w":"urgent","ph":"/ˈɜːdʒənt/","cn":"adj. 紧急的","t":231.81,"mt":232.71,"st":233.86,"rt":240.66,"next":242.46},{"i":20,"w":"vacation","ph":"/vəˈkeɪʃn/","cn":"n. 假期","t":242.46,"mt":243.66,"st":244.83,"rt":254.05,"next":256.15}]},{"day":37,"file":"day37.mp3","dur":220.2,"words":[{"i":1,"w":"vain","ph":"/veɪn/","cn":"adj. 徒劳的；自负的","t":2.24,"mt":3.13,"st":5.11,"rt":9.75,"next":11.54},{"i":2,"w":"valid","ph":"/ˈvælɪd/","cn":"adj. 合理的；有效的","t":11.54,"mt":12.44,"st":14.43,"rt":20.22,"next":22.02},{"i":3,"w":"vanish","ph":"/ˈvænɪʃ/","cn":"v. 突然消失","t":22.02,"mt":23.04,"st":24.69,"rt":31.73,"next":33.64},{"i":4,"w":"vase","ph":"/vɑːz/","cn":"n. 花瓶","t":33.64,"mt":34.57,"st":35.77,"rt":40.37,"next":42.2},{"i":5,"w":"vast","ph":"/vɑːst/","cn":"adj. 巨大的","t":42.2,"mt":43.15,"st":44.26,"rt":48.97,"next":50.82},{"i":6,"w":"vegetable","ph":"/ˈvedʒtəbl/","cn":"n. 蔬菜","t":50.82,"mt":51.93,"st":53.06,"rt":63.16,"next":65.17},{"i":7,"w":"vehicle","ph":"/ˈviːəkl/","cn":"n. 车辆","t":65.17,"mt":66.16,"st":67.26,"rt":75.36,"next":77.25},{"i":8,"w":"version","ph":"/ˈvɜːʃn/","cn":"n. 版本；说法","t":77.25,"mt":78.2,"st":80.08,"rt":88.08,"next":89.92},{"i":9,"w":"via","ph":"/ˈvaɪə/","cn":"prep. 经；通过","t":89.92,"mt":90.74,"st":92.36,"rt":95.89,"next":97.61},{"i":10,"w":"victim","ph":"/ˈvɪktɪm/","cn":"n. 受害者","t":97.61,"mt":98.59,"st":99.98,"rt":106.99,"next":108.88},{"i":11,"w":"victory","ph":"/ˈvɪktəri/","cn":"n. 胜利","t":108.88,"mt":109.88,"st":110.95,"rt":119.19,"next":121.1},{"i":12,"w":"video","ph":"/ˈvɪdiəʊ/","cn":"n. 视频；录像","t":121.1,"mt":122.1,"st":124.1,"rt":129.8,"next":131.7},{"i":13,"w":"view","ph":"/vjuː/","cn":"n. 观点；景色 v. 看待","t":131.7,"mt":132.52,"st":135.22,"rt":140.03,"next":141.76},{"i":14,"w":"village","ph":"/ˈvɪlɪdʒ/","cn":"n. 村庄","t":141.76,"mt":142.69,"st":143.84,"rt":151.87,"next":153.71},{"i":15,"w":"violate","ph":"/ˈvaɪəleɪt/","cn":"v. 违反","t":153.71,"mt":154.77,"st":155.86,"rt":163.89,"next":165.85},{"i":16,"w":"violent","ph":"/ˈvaɪələnt/","cn":"adj. 猛烈的；暴力的","t":165.85,"mt":166.83,"st":168.73,"rt":176.76,"next":178.65},{"i":17,"w":"violin","ph":"/ˌvaɪəˈlɪn/","cn":"n. 小提琴","t":178.65,"mt":179.75,"st":181.22,"rt":188.19,"next":190.2},{"i":18,"w":"virtue","ph":"/ˈvɜːtʃuː/","cn":"n. 美德；优点","t":190.2,"mt":191.21,"st":193.1,"rt":199.9,"next":201.82},{"i":19,"w":"virus","ph":"/ˈvaɪrəs/","cn":"n. 病毒","t":201.82,"mt":202.88,"st":203.95,"rt":209.7,"next":211.66},{"i":20,"w":"visa","ph":"/ˈviːzə/","cn":"n. 签证","t":211.66,"mt":212.56,"st":213.7,"rt":218.4,"next":220.2}]},{"day":38,"file":"day38.mp3","dur":226.93,"words":[{"i":1,"w":"vision","ph":"/ˈvɪʒn/","cn":"n. 视力；视野；景象","t":2.18,"mt":3.08,"st":5.71,"rt":12.68,"next":14.49},{"i":2,"w":"vital","ph":"/ˈvaɪtl/","cn":"adj. 至关重要的","t":14.49,"mt":15.42,"st":16.95,"rt":22.8,"next":24.63},{"i":3,"w":"vivid","ph":"/ˈvɪvɪd/","cn":"adj. 鲜艳的；生动的","t":24.63,"mt":25.48,"st":27.67,"rt":33.42,"next":35.17},{"i":4,"w":"vocabulary","ph":"/vəˈkæbjələri/","cn":"n. 词汇表","t":35.17,"mt":36.55,"st":37.92,"rt":49.42,"next":51.71},{"i":5,"w":"voice","ph":"/vɔɪs/","cn":"n. 嗓音 v. 表达","t":51.71,"mt":52.62,"st":54.62,"rt":60.4,"next":62.21},{"i":6,"w":"volcano","ph":"/vɒlˈkeɪnəʊ/","cn":"n. 火山","t":62.21,"mt":63.44,"st":64.61,"rt":72.71,"next":74.83},{"i":7,"w":"vote","ph":"/vəʊt/","cn":"v.&n. 投票","t":74.83,"mt":75.68,"st":76.82,"rt":81.42,"next":83.18},{"i":8,"w":"wage","ph":"/weɪdʒ/","cn":"n. 工资；报酬","t":83.18,"mt":84.13,"st":86.04,"rt":90.84,"next":92.7},{"i":9,"w":"waist","ph":"/weɪst/","cn":"n. 腰；腰部","t":92.7,"mt":93.68,"st":95.33,"rt":101.43,"next":103.31},{"i":10,"w":"wait","ph":"/weɪt/","cn":"v. 等待","t":103.31,"mt":104.19,"st":105.19,"rt":110.13,"next":111.91},{"i":11,"w":"wake","ph":"/weɪk/","cn":"v. 醒来；觉醒；激起","t":111.91,"mt":112.8,"st":115.65,"rt":120.56,"next":122.35},{"i":12,"w":"wallet","ph":"/ˈwɒlɪt/","cn":"n. 皮夹；钱包","t":122.35,"mt":123.26,"st":125.2,"rt":132.36,"next":134.17},{"i":13,"w":"wander","ph":"/ˈwɒndə(r)/","cn":"v. 漫步；游荡","t":134.17,"mt":135.08,"st":136.85,"rt":143.87,"next":145.68},{"i":14,"w":"war","ph":"/wɔː(r)/","cn":"n. 战争","t":145.68,"mt":146.51,"st":147.61,"rt":151.36,"next":153.1},{"i":15,"w":"warmth","ph":"/wɔːmθ/","cn":"n. 温暖；热情","t":153.1,"mt":154.11,"st":156.03,"rt":163.28,"next":165.19},{"i":16,"w":"washroom","ph":"/ˈwɒʃruːm/","cn":"n. 洗手间","t":165.19,"mt":166.32,"st":167.72,"rt":177.24,"next":179.26},{"i":17,"w":"waste","ph":"/weɪst/","cn":"v. 浪费 n. 浪费；废物","t":179.26,"mt":180.24,"st":183.05,"rt":189.05,"next":190.94},{"i":18,"w":"waterfall","ph":"/ˈwɔːtəfɔːl/","cn":"n. 瀑布","t":190.94,"mt":192.1,"st":193.1,"rt":203.62,"next":205.69},{"i":19,"w":"wave","ph":"/weɪv/","cn":"n. 波浪；起伏 v. 挥手","t":205.69,"mt":206.55,"st":209.3,"rt":214.08,"next":215.84},{"i":20,"w":"wealth","ph":"/welθ/","cn":"n. 财富","t":215.84,"mt":216.77,"st":217.87,"rt":225.11,"next":226.93}]},{"day":39,"file":"day39.mp3","dur":223.18,"words":[{"i":1,"w":"weapon","ph":"/ˈwepən/","cn":"n. 武器","t":2.24,"mt":3.18,"st":4.24,"rt":11.32,"next":13.16},{"i":2,"w":"website","ph":"/ˈwebsaɪt/","cn":"n. 网站","t":13.16,"mt":14.25,"st":15.32,"rt":23.52,"next":25.51},{"i":3,"w":"wedding","ph":"/ˈwedɪŋ/","cn":"n. 婚礼","t":25.51,"mt":26.42,"st":27.46,"rt":35.6,"next":37.41},{"i":4,"w":"week","ph":"/wiːk/","cn":"n. 周；星期","t":37.41,"mt":38.3,"st":40.08,"rt":44.92,"next":46.71},{"i":5,"w":"weird","ph":"/wɪəd/","cn":"adj. 怪异的；离奇的","t":46.71,"mt":47.58,"st":49.57,"rt":55.5,"next":57.28},{"i":6,"w":"welfare","ph":"/ˈwelfeə(r)/","cn":"n. 福利；幸福","t":57.28,"mt":58.36,"st":60.33,"rt":68.47,"next":70.45},{"i":7,"w":"west","ph":"/west/","cn":"n. 西方 adj. 西方的","t":70.45,"mt":71.39,"st":73.47,"rt":78.36,"next":80.2},{"i":8,"w":"wet","ph":"/wet/","cn":"adj. 湿的 v. 弄湿","t":80.2,"mt":81.04,"st":82.9,"rt":86.63,"next":88.36},{"i":9,"w":"whale","ph":"/weɪl/","cn":"n. 鲸鱼","t":88.36,"mt":89.24,"st":90.26,"rt":96.34,"next":98.12},{"i":10,"w":"wheel","ph":"/wiːl/","cn":"n. 轮；车轮","t":98.12,"mt":98.95,"st":100.84,"rt":106.86,"next":108.6},{"i":11,"w":"whereas","ph":"/ˌweərˈæz/","cn":"conj. 然而","t":108.6,"mt":109.66,"st":110.74,"rt":118.99,"next":120.95},{"i":12,"w":"while","ph":"/waɪl/","cn":"conj. 当；然而；尽管 n. 一段时间；一会儿","t":120.95,"mt":121.93,"st":126.45,"rt":132.56,"next":134.44},{"i":13,"w":"whisper","ph":"/ˈwɪspə(r)/","cn":"v.&n. 低语","t":134.44,"mt":135.38,"st":136.35,"rt":144.73,"next":146.57},{"i":14,"w":"whistle","ph":"/ˈwɪsl/","cn":"v. 吹口哨 n. 口哨","t":146.57,"mt":147.47,"st":149.78,"rt":158.21,"next":160.01},{"i":15,"w":"whose","ph":"/huːz/","cn":"pron. 谁的","t":160.01,"mt":160.91,"st":161.91,"rt":168.01,"next":169.8},{"i":16,"w":"widen","ph":"/ˈwaɪdn/","cn":"v.(使)变宽","t":169.8,"mt":170.79,"st":172.62,"rt":178.55,"next":180.45},{"i":17,"w":"widow","ph":"/ˈwɪdəʊ/","cn":"n. 寡妇","t":180.45,"mt":181.32,"st":182.36,"rt":188.59,"next":190.36},{"i":18,"w":"wife","ph":"/waɪf/","cn":"n. 妻子","t":190.36,"mt":191.3,"st":192.35,"rt":197.19,"next":199.03},{"i":19,"w":"wild","ph":"/waɪld/","cn":"adj. 野性的 n. 野外","t":199.03,"mt":200.05,"st":201.98,"rt":206.9,"next":208.82},{"i":20,"w":"wildlife","ph":"/ˈwaɪldlaɪf/","cn":"n. 野生动物","t":208.82,"mt":210.12,"st":211.58,"rt":220.99,"next":223.18}]},{"day":40,"file":"day40.mp3","dur":212.84,"words":[{"i":1,"w":"willing","ph":"/ˈwɪlɪŋ/","cn":"adj. 情愿的；乐意的","t":1.92,"mt":2.83,"st":4.86,"rt":13.24,"next":15.04},{"i":2,"w":"windy","ph":"/ˈwɪndi/","cn":"adj. 多风的","t":15.04,"mt":15.94,"st":17.1,"rt":23.22,"next":25.01},{"i":3,"w":"wing","ph":"/wɪŋ/","cn":"n. 翅膀","t":25.01,"mt":25.84,"st":26.95,"rt":31.85,"next":33.58},{"i":4,"w":"withdraw","ph":"/wɪðˈdrɔː/","cn":"v. 提取；撤回","t":33.58,"mt":34.61,"st":36.51,"rt":46.23,"next":48.16},{"i":5,"w":"witness","ph":"/ˈwɪtnəs/","cn":"n. 目击者 v. 目击","t":48.16,"mt":49.14,"st":51.12,"rt":59.43,"next":61.32},{"i":6,"w":"wonder","ph":"/ˈwʌndə(r)/","cn":"n. 奇迹；惊讶 v. 好奇","t":61.32,"mt":62.23,"st":64.99,"rt":72.01,"next":73.82},{"i":7,"w":"woolen","ph":"/ˈwʊlən/","cn":"adj. 羊毛的","t":73.82,"mt":74.73,"st":75.92,"rt":83.03,"next":84.84},{"i":8,"w":"worldwide","ph":"/ˈwɜːldwaɪd/","cn":"adj.&adv. 世界范围","t":84.84,"mt":86.04,"st":87.6,"rt":98.25,"next":100.35},{"i":9,"w":"worst","ph":"/wɜːst/","cn":"adj.&adv. 最糟糕","t":100.35,"mt":101.3,"st":102.62,"rt":108.7,"next":110.54},{"i":10,"w":"worthy","ph":"/ˈwɜːði/","cn":"adj. 值得的","t":110.54,"mt":111.47,"st":112.52,"rt":119.92,"next":121.74},{"i":11,"w":"wrong","ph":"/rɒŋ/","cn":"adj. 错误的","t":121.74,"mt":122.6,"st":123.71,"rt":129.71,"next":131.47},{"i":12,"w":"yard","ph":"/jɑːd/","cn":"n. 院子","t":131.47,"mt":132.37,"st":133.4,"rt":138.15,"next":139.95},{"i":13,"w":"yell","ph":"/jel/","cn":"v.&n. 叫喊","t":139.95,"mt":140.81,"st":141.96,"rt":146.76,"next":148.52},{"i":14,"w":"yet","ph":"/jet/","cn":"adv. 仍然 conj. 然而","t":148.52,"mt":149.38,"st":151.3,"rt":154.94,"next":156.69},{"i":15,"w":"yield","ph":"/jiːld/","cn":"v.&n. 产出","t":156.69,"mt":157.59,"st":158.74,"rt":164.62,"next":166.42},{"i":16,"w":"youth","ph":"/juːθ/","cn":"n. 青春；年轻人","t":166.42,"mt":167.33,"st":169.63,"rt":175.63,"next":177.44},{"i":17,"w":"zebra","ph":"/ˈzebrə/","cn":"n. 斑马","t":177.44,"mt":178.38,"st":179.37,"rt":185.13,"next":186.96},{"i":18,"w":"zero","ph":"/ˈzɪərəʊ/","cn":"n. 零；零度","t":186.96,"mt":187.89,"st":189.53,"rt":194.19,"next":196.02},{"i":19,"w":"zone","ph":"/zəʊn/","cn":"n. 地带；区域","t":196.02,"mt":196.96,"st":198.73,"rt":203.39,"next":205.22},{"i":20,"w":"zoo","ph":"/zuː/","cn":"n. 动物园","t":205.22,"mt":206.14,"st":207.41,"rt":211.03,"next":212.84}]}];
+const PER = 20;
+const LSK = 'g3ios_v1';
+
+/* ================= STATE ================= */
+function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null}; }
+let ST = defaults();
+try{ const s = JSON.parse(localStorage.getItem(LSK)||'null'); if(s && typeof s==='object') ST = Object.assign(defaults(), s); }catch(e){}
+function save(){ try{ localStorage.setItem(LSK, JSON.stringify(ST)); }catch(e){} }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function dateStr(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return dateStr(new Date()); }
+function parseD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function dayDiff(a,b){ return Math.round((parseD(b)-parseD(a))/864e5); }
+function shiftDate(s,n){ const d=parseD(s); d.setDate(d.getDate()+n); return dateStr(d); }
+function dayDate(i){ return parseD(shiftDate(ST.startDate, i)); }
+const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
+if(!ST.startDate) ST.startDate = todayStr();
+
+const prog = d => { if(!ST.progress[d]) ST.progress[d]=new Array(20).fill(0); return ST.progress[d]; };
+const getCount = (d,w) => (ST.progress[d] && ST.progress[d][w]) || 0;
+function setCount(d,w,n){ prog(d)[w]=n; save(); }
+const dayReps = d => (ST.progress[d]||[]).reduce((a,b)=>a+(b||0),0);
+const dayDone = d => (ST.progress[d]||[]).filter(x=>x>=PER).length;
+function todayDayIdx(){ return Math.max(0, Math.min(39, dayDiff(ST.startDate, todayStr()))); }
+function calcStreak(){
+  let k = todayStr(); let n = 0;
+  if(!(ST.history[k] && ST.history[k].reps>0)) k = shiftDate(k,-1);
+  while(ST.history[k] && ST.history[k].reps>0){ n++; k = shiftDate(k,-1); }
+  return n;
+}
+function addHistory(secs){
+  const k = todayStr();
+  const h = ST.history[k] || {reps:0, secs:0};
+  h.reps += 1; h.secs += Math.max(0, Math.min(60, secs||0));
+  ST.history[k] = h;
+  for(const key in ST.history){ if(dayDiff(key, k) > 90) delete ST.history[key]; }
+  save();
+}
+function firstIncomplete(d){ for(let i=0;i<20;i++) if(getCount(d,i) < PER) return i; return 0; }
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const REDS=['#FF2442','#FF5A70','#FFB3BD','#FFFFFF','#FF2442'];
+const POS_RE = /^\s*([a-z]+\.(?:&[a-z]+\.)?)\s*/;
+const CHK = '<span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+const CHEV = '<span class="chev"></span>';
+function cnHTML(cn){
+  const m = cn.match(POS_RE);
+  if(!m) return esc(cn);
+  return '<span class="pos">'+esc(m[1].replace(/\./g,''))+'</span>'+esc(cn.slice(m[0].length));
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('on'),1900); }
+function fmtTime(s){ s=Math.max(0,Math.round(s)); const m=Math.floor(s/60); return m+':'+pad2(s%60); }
+function haptic(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* tiny synth sfx */
+let AC=null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function tone(freq, t0, dur, type, gain){
+  const c=ac(); if(!c) return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||'sine'; o.frequency.value=freq; o.connect(g); g.connect(c.destination);
+  const t=c.currentTime+t0;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(gain||0.12,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur+0.03);
+}
+function sfxOk(){ tone(659,0,0.1,'sine',0.11); tone(880,0.07,0.14,'sine',0.11); }
+function sfxBad(){ tone(190,0,0.16,'triangle',0.1); tone(140,0.1,0.18,'triangle',0.09); }
+function sfxWord(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*0.07,0.22,'sine',0.1)); }
+function sfxDay(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.09,0.3,'sine',0.11)); tone(1568,0.5,0.5,'sine',0.09); }
+
+/* ================= AUDIO ================= */
+const audio = new Audio();
+audio.preload = 'auto';
+let RANGE = null;
+function ensureAudio(dayIdx){
+  const src = '../audio/day'+pad2(dayIdx+1)+'.mp3';
+  if(audio.dataset.day !== String(dayIdx)){
+    audio.src = src; audio.dataset.day = String(dayIdx); audio.load();
+  }
+}
+function doPlay(a, b){
+  RANGE = {s:a, e:b};
+  try{ audio.currentTime = a; }catch(e){}
+  const p = audio.play(); if(p && p.catch) p.catch(()=>{});
+  requestAnimationFrame(tickRange);
+}
+function tickRange(){
+  if(!RANGE || audio.paused) return;
+  if(audio.currentTime >= RANGE.e - 0.07){ audio.pause(); return; }
+  requestAnimationFrame(tickRange);
+}
+audio.addEventListener('timeupdate', ()=>{
+  if(RANGE && audio.currentTime >= RANGE.e - 0.035){ audio.pause(); }
+});
+audio.addEventListener('ended', ()=>{ audio.pause(); });
+audio.addEventListener('playing', ()=>{ $('#stAudio').classList.add('speaking'); });
+audio.addEventListener('pause', ()=>{ $('#stAudio').classList.remove('speaking'); });
+function stopAudio(){ RANGE=null; try{ audio.pause(); }catch(e){} }
+
+/* background offline cache (silent, no UI needed) */
+async function cacheDay(d){
+  if(!('caches' in window)) return;
+  try{
+    const c = await caches.open('g3ios-audio-v1');
+    const url = new URL('../audio/day'+pad2(d+1)+'.mp3', location.href).href;
+    if(await c.match(url)) return;
+    const r = await fetch(url);
+    if(r.ok) await c.put(url, r);
+  }catch(e){}
+}
+let __cachingAll=false;
+async function cacheAll(){
+  if(__cachingAll || !('caches' in window)) return;
+  __cachingAll = true;
+  for(let i=0;i<40;i++) await cacheDay(i);
+}
+let __warmed = false;
+document.addEventListener('pointerdown', function warm(){
+  if(__warmed) return; __warmed = true;
+  setTimeout(cacheAll, 1200);
+}, {passive:true});
+
+/* ================= NAV ================= */
+function switchTab(v){
+  $$('#tabbar button').forEach(x=>x.classList.toggle('on', x.dataset.v===v));
+  $$('.view').forEach(x=>x.classList.toggle('on', x.id==='v-'+v));
+  stopAudio();
+  $('#actionbar').style.display = (v==='home') ? 'flex' : 'none';
+  if(v==='home') renderHome();
+  if(v==='lib') renderLib();
+  window.scrollTo(0,0);
+}
+$$('#tabbar button').forEach(b=>b.addEventListener('click', ()=>switchTab(b.dataset.v)));
+
+/* ================= HOME ================= */
+function renderHome(){
+  const d = todayDayIdx();
+  if(!Number.isInteger(ST.selDay) || ST.selDay<0 || ST.selDay>39) ST.selDay = d;
+  const sel = ST.selDay;
+  $('#streakN').textContent = calcStreak();
+
+  // date strip
+  const dates = $('#dates'); dates.innerHTML='';
+  let selEl = null;
+  for(let i=0;i<40;i++){
+    const dt = dayDate(i);
+    const dn = dayDone(i), rp = dayReps(i);
+    const b = document.createElement('button');
+    b.className = 'di' + (i===sel?' on':'') + (dn>=20?' done':'');
+    b.innerHTML = '<span class="w">'+(i===d?'今天':WEEK[dt.getDay()])+'</span><span class="dt">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span><span class="n">第'+(i+1)+'天</span>';
+    b.addEventListener('click', ()=>{
+      if(ST.selDay===i) return;
+      ST.selDay = i; save(); stopAudio(); renderHome();
+    });
+    dates.appendChild(b);
+    if(i===sel) selEl = b;
+  }
+  if(selEl) requestAnimationFrame(()=>{ dates.scrollLeft = Math.max(0, selEl.offsetLeft - dates.clientWidth/2 + 31); });
+
+  // day info
+  const dt = dayDate(sel);
+  const dn = dayDone(sel), rp = dayReps(sel);
+  $('#selDay').textContent = '第 ' + (sel+1) + ' 天';
+  $('#selDate').textContent = (dt.getMonth()+1)+'月'+dt.getDate()+'日 · '+WEEK[dt.getDay()] + (sel===d?' · 今天':'');
+  $('#selDone').textContent = dn;
+  $('#selReps').textContent = '已完成 ' + rp + ' / 400 遍';
+
+  // 20 words
+  const box = $('#dayWords'); box.innerHTML='';
+  TRACKS[sel].words.forEach((w,j)=>{
+    const c = getCount(sel, j);
+    const r = document.createElement('div');
+    r.className = 'row' + (c>=PER?' done':(c>0?' part':''));
+    r.innerHTML = '<span class="ix">'+pad2(j+1)+'</span>'
+      + '<div class="mn"><div><span class="wd">'+esc(w.w)+'</span><span class="ph">'+esc(w.ph)+'</span></div><div class="cn">'+esc(w.cn)+'</div></div>'
+      + '<span class="rt">' + (c>=PER ? CHK : (c>0 ? '<span class="st">'+c+'/20</span>' : '')) + CHEV + '</span>';
+    r.addEventListener('click', ()=>openWordSheet(sel, j));
+    box.appendChild(r);
+  });
+
+  // CTA
+  const btn = $('#startBtn'), txt = $('#startTxt');
+  btn.classList.remove('done');
+  if(dn>=20){ btn.classList.add('done'); txt.textContent = '这一天已完成 · 再练一遍'; }
+  else if(rp>0){ txt.textContent = '继续学习 · 第 ' + (firstIncomplete(sel)+1) + ' 词'; }
+  else { txt.textContent = sel===d ? '开始今日默写' : '开始第 ' + (sel+1) + ' 天的默写'; }
+
+  // native date picker bounds
+  const dp = $('#datePick');
+  dp.min = ST.startDate; dp.max = shiftDate(ST.startDate, 39); dp.value = shiftDate(ST.startDate, sel);
+}
+$('#startBtn').addEventListener('click', ()=>{
+  const sel = ST.selDay;
+  if(dayReps(sel) >= 400) startStudy(sel, {restart:true});
+  else startStudy(sel);
+});
+$('#datePick').addEventListener('change', e=>{
+  const v = e.target.value; if(!v) return;
+  const i = dayDiff(ST.startDate, v);
+  if(i<0 || i>39){ toast('所选日期不在 40 天计划内'); renderHome(); return; }
+  ST.selDay = i; save(); stopAudio(); renderHome();
+});
+/* a small invisible button trigger via long-press? keep header simple: tapping date title opens native picker */
+$('#selDate').addEventListener('click', ()=>{
+  const dp = $('#datePick');
+  try{ dp.showPicker ? dp.showPicker() : dp.click(); }catch(e){ dp.click(); }
+});
+$('#selDate').style.cursor = 'pointer';
+
+/* ================= WORD SHEET ================= */
+const smask = $('#smask'), sheetBody = $('#sheetBody');
+function openSheet(html){ sheetBody.innerHTML = html; smask.classList.add('on'); }
+function closeSheet(){ smask.classList.remove('on'); stopAudio(); }
+smask.addEventListener('click', e=>{ if(e.target===smask) closeSheet(); });
+
+function openWordSheet(d, i){
+  const w = TRACKS[d].words[i], cnt = getCount(d,i);
+  const seg = {word:[w.t,w.mt], mean:[w.mt,w.st], spell:[w.st,w.rt], all:[w.t,w.next]};
+  const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg>';
+  openSheet(
+    '<div class="sh-bd">'
+    +'<div class="ws-word"><h4>'+esc(w.w)+'</h4><div class="ws-ph">'+esc(w.ph)+'</div><div class="ws-cn">'+esc(w.cn)+'</div></div>'
+    +'<div class="ws-meta">DAY '+pad2(d+1)+' · 第 '+(i+1)+' 词 · 已练 '+cnt+' / 20 遍</div>'
+    +'<div class="ws-acts">'
+    +'<button class="wsa" data-seg="word"><span class="ico">'+SPK+'</span><span class="tx">听单词</span><span class="chev"></span></button>'
+    +'<button class="wsa" data-seg="mean"><span class="ico">'+SPK+'</span><span class="tx">听释义</span><span class="chev"></span></button>'
+    +'<button class="wsa" data-seg="spell"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h9M5 18h11"/></svg></span><span class="tx">逐字母拼读</span><span class="chev"></span></button>'
+    +'<button class="wsa" data-seg="all"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg></span><span class="tx">完整听一遍<span class="sub">读词 · 意思 · 拼读</span></span><span class="chev"></span></button>'
+    +'</div></div>'
+    +'<div class="sh-ft"><button class="ios-btn" data-act="go">'+(cnt>=PER?'重新练这个词':'去拼写这个词')+'</button></div>'
+  );
+  sheetBody.onclick = e=>{
+    const a = e.target.closest('[data-act]');
+    if(a && a.dataset.act==='go'){ closeSheet(); if(getCount(d,i)>=PER){ prog(d)[i]=0; save(); } switchTab('home'); startStudy(d,{word:i}); return; }
+    const s = e.target.closest('[data-seg]'); if(!s) return;
+    ensureAudio(d);
+    const r = seg[s.dataset.seg];
+    doPlay(r[0], r[1]);
+  };
+}
+
+/* ================= LIBRARY ================= */
+let libTimer = null;
+$('#q').addEventListener('input', ()=>{
+  $('#sfield').classList.toggle('has', !!$('#q').value);
+  clearTimeout(libTimer); libTimer = setTimeout(renderLib, 110);
+});
+$('#qClear').addEventListener('click', ()=>{ $('#q').value=''; $('#sfield').classList.remove('has'); renderLib(); });
+
+function libRow(d, j, showDay){
+  const w = TRACKS[d].words[j], c = getCount(d,j);
+  const r = document.createElement('div');
+  r.className = 'row' + (c>=PER?' done':(c>0?' part':''));
+  r.innerHTML = '<div class="mn"><div><span class="wd">'+esc(w.w)+'</span><span class="ph">'+esc(w.ph)+'</span></div><div class="cn">'+esc(w.cn)+'</div></div>'
+    + '<span class="rt">'+(c>=PER?CHK:(c>0?'<span class="st">'+c+'/20</span>':''))+CHEV+'</span>';
+  r.addEventListener('click', ()=>openWordSheet(d, j));
+  return r;
+}
+function renderLib(){
+  const box = $('#libList'); box.innerHTML='';
+  const q = $('#q').value.trim().toLowerCase();
+  if(!q){
+    TRACKS.forEach((t,d)=>{
+      const dt = dayDate(d);
+      const sec = document.createElement('div'); sec.className='sect';
+      sec.innerHTML = '<b>DAY '+pad2(d+1)+'</b><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' · '+dayDone(d)+'/20 词</span>';
+      box.appendChild(sec);
+      const card = document.createElement('div'); card.className='card lib';
+      t.words.forEach((w,j)=>card.appendChild(libRow(d,j)));
+      box.appendChild(card);
+    });
+    return;
+  }
+  let found = 0; const frag = document.createDocumentFragment();
+  TRACKS.forEach((t,d)=>{
+    const idxs = [];
+    t.words.forEach((w,j)=>{ if(w.w.includes(q) || w.cn.toLowerCase().includes(q)) idxs.push(j); });
+    if(!idxs.length) return;
+    found += idxs.length;
+    const sec = document.createElement('div'); sec.className='sect';
+    sec.innerHTML = '<b>DAY '+pad2(d+1)+'</b><span>'+idxs.length+' 个匹配</span>';
+    frag.appendChild(sec);
+    const card = document.createElement('div'); card.className='card lib';
+    idxs.forEach(j=>card.appendChild(libRow(d,j)));
+    frag.appendChild(card);
+  });
+  if(!found){ box.innerHTML = '<div class="empty">没有找到匹配的单词</div>'; return; }
+  const head = document.createElement('div'); head.className='sect';
+  head.innerHTML = '<b>搜索结果</b><span>共 '+found+' 个词</span>';
+  box.appendChild(head);
+  box.appendChild(frag);
+}
+
+/* ================= STUDY ================= */
+const S = { day:0, word:0, count:0, typed:[], lock:false, good:0, miss:0, t0:0, lastAt:0, active:false };
+function stageFor(count){ if(count < 6) return 'look'; if(count < 14) return 'recall'; return 'dictation'; }
+const STAGES = {
+  look:      {name:'跟拼', desc:'看着单词，跟着拼一遍', showWord:true,  showPhon:true},
+  recall:    {name:'回忆', desc:'看释义和音标，凭记忆拼写', showWord:false, showPhon:true},
+  dictation: {name:'默写', desc:'看中文释义，默写拼写', showWord:false, showPhon:false}
+};
+const W = () => TRACKS[S.day].words[S.word];
+
+function startStudy(day, opts={}){
+  const o = opts || {};
+  if(o.restart && !o.word){ ST.progress[day] = new Array(20).fill(0); save(); }
+  ensureAudio(day);
+  cacheDay(day);
+  S.day = day;
+  S.t0 = Date.now(); S.lastAt = Date.now(); S.good = 0; S.miss = 0;
+  S.active = true;
+  S.word = 0; for(let i=0;i<20;i++){ if(getCount(day,i) < PER){ S.word = i; break; } }
+  if(Number.isInteger(o.word) && getCount(day, o.word) < PER){ S.word = o.word; }
+  const dots = $('#stDots'); dots.innerHTML='';
+  for(let i=0;i<PER;i++) dots.appendChild(document.createElement('i'));
+  $('#study').classList.add('on');
+  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on');
+  document.body.style.overflow='hidden';
+  enterWord();
+}
+function enterWord(){
+  S.count = getCount(S.day, S.word);
+  S.typed = []; S.lock = false;
+  fb(''); $('#kEnter').classList.remove('ready');
+  renderStudy();
+  playPrompt();
+}
+function closeStudy(){
+  const dt = (Date.now()-S.lastAt)/1000;
+  if(S.active && dt>0){ const k=todayStr(); if(ST.history[k]) ST.history[k].secs += Math.min(60, dt); save(); }
+  S.active=false; stopAudio();
+  $('#study').classList.remove('on');
+  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on');
+  document.body.style.overflow='';
+  renderHome();
+  if($('#v-lib').classList.contains('on')) renderLib();
+}
+$('#stClose').addEventListener('click', closeStudy);
+
+function playPrompt(){
+  const w = W(), stg = stageFor(S.count);
+  if(stg === 'look') doPlay(w.t, w.next);
+  else doPlay(w.t, w.st);
+}
+$('#stAudio').addEventListener('click', playPrompt);
+
+function renderStudy(){
+  const w = W(), stg = stageFor(S.count), info = STAGES[stg];
+  $('#stBar').style.width = Math.min(100, dayReps(S.day)/400*100).toFixed(2) + '%';
+  $('#stWordNo').textContent = S.word+1;
+  $('#stPill').textContent = info.name;
+  $('#stDesc').textContent = info.desc;
+  $('#stRep').innerHTML = '第 <b>'+(S.count+1)+'</b> / 20 遍';
+  $$('#stDots i').forEach((d,i)=>{ d.className = i < S.count ? 'on' : (i === S.count ? 'nx' : ''); });
+  const wordEl = $('#stWord'), maskEl = $('#stMask'), phonEl = $('#stPhon');
+  wordEl.textContent = w.w;
+  wordEl.classList.toggle('hide', !info.showWord);
+  maskEl.classList.toggle('show', !info.showWord);
+  phonEl.textContent = w.ph;
+  phonEl.classList.toggle('hide', !info.showPhon);
+  $('#stCn').innerHTML = cnHTML(w.cn);
+  renderSlots();
+}
+function renderSlots(cls){
+  const w = W().w, n = w.length;
+  const slots = $('#slots');
+  if(slots.dataset.word !== w){
+    slots.dataset.word = w; slots.innerHTML='';
+    for(let i=0;i<n;i++) slots.appendChild(document.createElement('span'));
+    const avail = Math.min(window.innerWidth, 480) - 36;
+    const gap = 6;
+    const sw = Math.max(26, Math.min(42, Math.floor((avail - gap*(n-1)) / n) - (n>10?1:0)));
+    slots.style.setProperty('--sw', sw+'px');
+    slots.style.gap = n >= 10 ? '4px' : '6px';
+    [...slots.children].forEach(el=>el.className='slot');
+  }
+  [...slots.children].forEach((el,i)=>{
+    el.textContent = S.typed[i] || '';
+    if(cls){ el.classList.remove('cur'); el.classList.add(cls); return; }
+    el.className = 'slot' + (i === S.typed.length ? ' cur' : '');
+  });
+}
+
+/* keyboard (iOS style lowercase keys) */
+(function buildKb(){
+  $$('#kb .krow[data-row]').forEach((row, ri)=>{
+    for(const ch of row.dataset.row){
+      const b = document.createElement('button');
+      b.className='key'; b.textContent = ch; b.dataset.k = ch;
+      row.appendChild(b);
+    }
+    if(ri===2){
+      const bs = document.createElement('button');
+      bs.className='key wide'; bs.dataset.k='back';
+      bs.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5-6 5-6z"/><path d="M12 9.5l4 5M16 9.5l-4 5"/></svg>';
+      row.appendChild(bs);
+    }
+  });
+})();
+$('#kb').addEventListener('pointerdown', e=>{
+  const k = e.target.closest('.key'); if(!k) return;
+  e.preventDefault();
+  if(k.id==='kEnter') onSubmit(); else if(k.dataset.k==='back') onBack(); else if(k.dataset.k) onKey(k.dataset.k);
+});
+document.addEventListener('keydown', e=>{
+  if(!S.active || !$('#study').classList.contains('on')) return;
+  if($('#ovDay').classList.contains('on')) return;
+  if(/^[a-zA-Z]$/.test(e.key)){ onKey(e.key.toLowerCase()); e.preventDefault(); }
+  else if(e.key==='Backspace'){ onBack(); e.preventDefault(); }
+  else if(e.key==='Enter'){ onSubmit(); e.preventDefault(); }
+});
+
+function fb(html, cls){ const el=$('#fb'); el.innerHTML=html||''; el.className='fb'+(html?' on ':' ')+(cls||''); }
+function onKey(ch){
+  if(S.lock) return;
+  const w = W().w;
+  if(S.typed.length >= w.length) return;
+  S.typed.push(ch); renderSlots();
+  $('#kEnter').classList.toggle('ready', S.typed.length===w.length);
+}
+function onBack(){
+  if(S.lock) return;
+  S.typed.pop(); renderSlots();
+  $('#kEnter').classList.remove('ready');
+}
+function onSubmit(){
+  if(S.lock) return;
+  const w = W().w;
+  if(S.typed.length < w.length){ shakeSlots(); return; }
+  if(S.typed.join('') === w) onCorrect(); else onWrong();
+}
+function shakeSlots(){ const sl=$('#slots'); sl.style.animation='none'; void sl.offsetWidth; sl.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240}); haptic(8); }
+
+function onCorrect(){
+  S.lock = true;
+  const now = Date.now();
+  const dt = (now - S.lastAt)/1000; S.lastAt = now;
+  S.good++;
+  setCount(S.day, S.word, S.count+1);
+  addHistory(dt);
+  S.count = getCount(S.day, S.word);
+  renderSlots('right');
+  sfxOk(); haptic(12);
+  fb('<span>✓ 正确</span><span>+1 遍</span>', 'ok');
+  $('#stBar').style.width = Math.min(100, dayReps(S.day)/400*100).toFixed(2) + '%';
+  $('#stRep').innerHTML = '第 <b>'+Math.min(S.count,20)+'</b> / 20 遍';
+  $$('#stDots i').forEach((d,i)=>{ d.className = i < S.count ? 'on' : (i === S.count ? 'nx' : ''); });
+  if(S.count >= PER){
+    $('#ovWord').classList.add('on');
+    $('#wdWord').textContent = W().w;
+    sfxWord(); haptic([16,40,24]);
+    setTimeout(()=>{
+      $('#ovWord').classList.remove('on');
+      if(S.word >= 19){ finishDay(); }
+      else { S.word++; enterWord(); }
+    }, 1150);
+  }else{
+    setTimeout(()=>{
+      if(!S.active) return;
+      S.lock=false; S.typed=[]; fb('');
+      $('#kEnter').classList.remove('ready');
+      renderStudy();
+      playPrompt();
+    }, 480);
+  }
+}
+function onWrong(){
+  S.lock = true; S.miss++;
+  renderSlots('wrong');
+  sfxBad(); haptic([8,30,8]);
+  fb('正确拼写：<b>'+esc(W().w)+'</b>', 'bad');
+  setTimeout(()=>{
+    if(!S.active) return;
+    S.typed=[]; S.lock=false; $('#kEnter').classList.remove('ready');
+    renderSlots(); fb('');
+  }, 1500);
+}
+function finishDay(){
+  stopAudio();
+  const secs = (Date.now()-S.t0)/1000;
+  const total = S.good + S.miss;
+  const acc = total ? Math.round(S.good/total*100) : 100;
+  $('#deTitle').textContent = 'DAY ' + pad2(S.day+1) + ' 完成';
+  $('#deSub').textContent = '第 ' + (S.day+1) + ' 天 · 20 词 · 400 遍 · 全部拿下';
+  $('#deTime').textContent = fmtTime(secs);
+  $('#deAcc').textContent = acc + '%';
+  $('#deMiss').textContent = S.miss;
+  const cf = $('#confetti'); cf.innerHTML='';
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span'); s.className='cf';
+    s.style.left = (Math.random()*100)+'%';
+    s.style.background = REDS[Math.floor(Math.random()*REDS.length)];
+    s.style.animationDuration = (1.1+Math.random()*1.4)+'s';
+    s.style.animationDelay = (Math.random()*0.5)+'s';
+    s.style.width = (4+Math.random()*6)+'px';
+    s.style.height = (8+Math.random()*8)+'px';
+    cf.appendChild(s);
+  }
+  $('#ovDay').classList.add('on');
+  sfxDay(); haptic([20,50,20,50,40]);
+  save();
+}
+$('#deHome').addEventListener('click', ()=>{
+  closeStudy();
+  switchTab('home');
+});
+$('#deAgain').addEventListener('click', ()=>{
+  $('#ovDay').classList.remove('on');
+  startStudy(S.day, {restart:true});
+});
+window.addEventListener('resize', ()=>{ if(S.active) renderSlots(); });
+
+/* ================= PWA ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+
+/* ================= INIT ================= */
+renderHome(); renderLib();
+</script>
+</body>
+</html>
