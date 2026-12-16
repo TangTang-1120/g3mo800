@@ -39,21 +39,34 @@ button{font-family:inherit}
 .streak-ios svg{width:14px;height:14px;fill:var(--red)}
 .streak-ios small{font-size:11px;font-weight:500;color:var(--label2);margin-left:1px}
 
-/* date strip */
-.dates{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none}
-.dates::-webkit-scrollbar{display:none}
-.di{flex:none;width:62px;padding:9px 0 8px;border-radius:16px;background:#fff;border:none;display:flex;flex-direction:column;align-items:center;gap:0;
-  cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .08s ease}
-.di:active{transform:scale(.94)}
-.di .w{font-size:11px;font-weight:600;color:var(--label2);letter-spacing:.02em;line-height:16px}
-.di .dt{font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:23px}
-.di .n{font-size:10px;font-weight:600;color:var(--label3);font-variant-numeric:tabular-nums;line-height:15px}
-.di.done .n{color:var(--red-d)}
-.di.on{background:var(--red);box-shadow:0 6px 14px -6px rgba(255,36,66,.65)}
-.di.on .w,.di.on .dt,.di.on .n{color:#fff}
-.di.on .n{opacity:.88}
+/* 40-day overview grid */
+.ov-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 20px 9px}
+.ov-head b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.ov-head .rg{font-size:11.5px;color:var(--label2);margin-left:6px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ov-head .dn{font-size:11.5px;color:var(--label2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ov-head .dn b{font-size:11.5px;color:var(--red-d);font-weight:700}
+.daygrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:0 16px 4px}
+.dg{position:relative;border:none;background:#fff;border-radius:14px;padding:7px 0 11px;display:flex;flex-direction:column;align-items:center;gap:0;
+  cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .08s ease;overflow:hidden;font-family:inherit}
+.dg:active{transform:scale(.94)}
+.dg .t{font-size:10.5px;font-weight:700;color:var(--label2);letter-spacing:.03em;line-height:15px}
+.dg .m{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:22px;font-variant-numeric:tabular-nums;color:var(--label)}
+.dg .pb{position:absolute;left:11px;right:11px;bottom:5px;height:2.5px;border-radius:9px;background:#ECECF0;overflow:hidden}
+.dg .pb i{display:block;height:100%;background:var(--red);border-radius:9px}
+.dg .ok{position:absolute;top:5px;right:5px;width:13px;height:13px;border-radius:50%;background:var(--red);display:none;place-items:center}
+.dg .ok svg{width:8px;height:8px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.dg.done .ok{display:grid}
+.dg.today::after{content:"";position:absolute;top:6px;left:6px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.dg.on{background:var(--red);box-shadow:0 6px 14px -6px rgba(255,36,66,.65)}
+.dg.on .t,.dg.on .m{color:#fff}
+.dg.on .t{opacity:.86}
+.dg.on .pb{background:rgba(255,255,255,.32)}
+.dg.on .pb i{background:#fff}
+.dg.on .ok{background:#fff}
+.dg.on .ok svg{stroke:var(--red)}
+.dg.on.today::after{background:#fff}
 
-.day-info{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 20px 10px;gap:10px}
+.day-info{display:flex;align-items:flex-end;justify-content:space-between;padding:16px 20px 10px;gap:10px;scroll-margin-top:calc(48px + var(--sat))}
 .day-info .dd{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .day-info .ds{font-size:12.5px;color:var(--label2);margin-top:3px}
 .day-info .pr{text-align:right;flex:none}
@@ -257,7 +270,11 @@ button{font-family:inherit}
       </div>
     </div>
 
-    <div class="dates" id="dates"></div>
+    <div class="ov-head">
+      <div><b>40 天总览</b><span class="rg" id="ovRange"></span></div>
+      <span class="dn">已完成 <b id="ovDone">0</b> / 40 天</span>
+    </div>
+    <div class="daygrid" id="dayGrid"></div>
 
     <div class="day-info">
       <div>
@@ -271,7 +288,6 @@ button{font-family:inherit}
     </div>
 
     <div class="card" id="dayWords"></div>
-    <input type="date" id="datePick" style="position:absolute;left:-999px;top:0;opacity:0;width:1px;height:1px" aria-hidden="true">
   </section>
 
   <!-- ===== 词表 ===== -->
@@ -514,23 +530,28 @@ function renderHome(){
   const sel = ST.selDay;
   $('#streakN').textContent = calcStreak();
 
-  // date strip
-  const dates = $('#dates'); dates.innerHTML='';
-  let selEl = null;
+  // 40-day overview
+  const grid = $('#dayGrid'); grid.innerHTML='';
+  let doneDays = 0;
   for(let i=0;i<40;i++){
     const dt = dayDate(i);
     const dn = dayDone(i), rp = dayReps(i);
+    if(dn>=20) doneDays++;
     const b = document.createElement('button');
-    b.className = 'di' + (i===sel?' on':'') + (dn>=20?' done':'');
-    b.innerHTML = '<span class="w">'+(i===d?'今天':WEEK[dt.getDay()])+'</span><span class="dt">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span><span class="n">第'+(i+1)+'天</span>';
+    b.className = 'dg' + (i===sel?' on':'') + (dn>=20?' done':'') + (i===d?' today':'');
+    b.setAttribute('aria-label', '第'+(i+1)+'天 '+(dt.getMonth()+1)+'月'+dt.getDate()+'日');
+    b.innerHTML = '<span class="t">第'+(i+1)+'天</span><span class="m">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span>'
+      + '<span class="pb"><i style="width:'+Math.round(Math.min(1, rp/400)*100)+'%"></i></span>'
+      + '<span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
     b.addEventListener('click', ()=>{
-      if(ST.selDay===i) return;
-      ST.selDay = i; save(); stopAudio(); renderHome();
+      if(ST.selDay!==i){ ST.selDay = i; save(); stopAudio(); renderHome(); }
+      jumpToDay();
     });
-    dates.appendChild(b);
-    if(i===sel) selEl = b;
+    grid.appendChild(b);
   }
-  if(selEl) requestAnimationFrame(()=>{ dates.scrollLeft = Math.max(0, selEl.offsetLeft - dates.clientWidth/2 + 31); });
+  const dFirst = dayDate(0), dLast = dayDate(39);
+  $('#ovRange').textContent = (dFirst.getMonth()+1)+'/'+dFirst.getDate()+' – '+(dLast.getMonth()+1)+'/'+dLast.getDate();
+  $('#ovDone').textContent = doneDays;
 
   // day info
   const dt = dayDate(sel);
@@ -559,28 +580,19 @@ function renderHome(){
   if(dn>=20){ btn.classList.add('done'); txt.textContent = '这一天已完成 · 再练一遍'; }
   else if(rp>0){ txt.textContent = '继续学习 · 第 ' + (firstIncomplete(sel)+1) + ' 词'; }
   else { txt.textContent = sel===d ? '开始今日默写' : '开始第 ' + (sel+1) + ' 天的默写'; }
-
-  // native date picker bounds
-  const dp = $('#datePick');
-  dp.min = ST.startDate; dp.max = shiftDate(ST.startDate, 39); dp.value = shiftDate(ST.startDate, sel);
+}
+function jumpToDay(){
+  requestAnimationFrame(()=>{
+    const el = document.querySelector('.day-info'); if(!el) return;
+    try{ el.scrollIntoView({behavior:'smooth', block:'start'}); }
+    catch(e){ window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 56); }
+  });
 }
 $('#startBtn').addEventListener('click', ()=>{
   const sel = ST.selDay;
   if(dayReps(sel) >= 400) startStudy(sel, {restart:true});
   else startStudy(sel);
 });
-$('#datePick').addEventListener('change', e=>{
-  const v = e.target.value; if(!v) return;
-  const i = dayDiff(ST.startDate, v);
-  if(i<0 || i>39){ toast('所选日期不在 40 天计划内'); renderHome(); return; }
-  ST.selDay = i; save(); stopAudio(); renderHome();
-});
-/* a small invisible button trigger via long-press? keep header simple: tapping date title opens native picker */
-$('#selDate').addEventListener('click', ()=>{
-  const dp = $('#datePick');
-  try{ dp.showPicker ? dp.showPicker() : dp.click(); }catch(e){ dp.click(); }
-});
-$('#selDate').style.cursor = 'pointer';
 
 /* ================= WORD SHEET ================= */
 const smask = $('#smask'), sheetBody = $('#sheetBody');
@@ -887,6 +899,9 @@ window.addEventListener('resize', ()=>{ if(S.active) renderSlots(); });
 
 /* ================= PWA ================= */
 if('serviceWorker' in navigator){
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(hadCtrl && !reloaded){ reloaded = true; location.reload(); } });
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
 
