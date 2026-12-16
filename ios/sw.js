@@ -1,4 +1,4 @@
-const SHELL = 'g3ios-shell-v5';
+const SHELL = 'g3ios-shell-v6';
 const AUDIO = 'g3ios-audio-v1';
 const SHARED_AUDIO = 'g3-audio-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
@@ -24,15 +24,19 @@ self.addEventListener('fetch', e => {
 
 async function shellFetch(req, url) {
   const cache = await caches.open(SHELL);
-  const key = req.mode === 'navigate' ? './index.html' : req;
-  const cached = await cache.match(key, {ignoreSearch: true});
-  if (cached) return cached;
+  const isNav = req.mode === 'navigate';
+  const key = isNav ? './index.html' : req;
+  // navigations: network-first so updates show on next open; offline falls back to cache
+  if (!isNav) {
+    const cached = await cache.match(key, {ignoreSearch: true});
+    if (cached) return cached;
+  }
   try {
-    const res = await fetch(req);
-    if (res && res.ok) cache.put(req, res.clone());
+    const res = await fetch(req, isNav ? {cache: 'no-cache'} : undefined);
+    if (res && res.ok) cache.put(key, res.clone());
     return res;
   } catch (err) {
-    const fallback = await cache.match('./index.html');
+    const fallback = await cache.match(key, {ignoreSearch: true}) || await cache.match('./index.html');
     if (fallback) return fallback;
     throw err;
   }
