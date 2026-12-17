@@ -1,4 +1,4 @@
-const SHELL = 'g3ios-shell-v11';
+const SHELL = 'g3ios-shell-v12';
 const AUDIO = 'g3ios-audio-v1';
 const SHARED_AUDIO = 'g3-audio-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
