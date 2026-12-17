@@ -211,6 +211,12 @@ button{font-family:inherit}
 .st-audio{margin-top:12px;display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:none;color:#1C1C1E;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
 .st-audio svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .st-audio.speaking{color:var(--red-d);background:var(--red-t)}
+.st-listen{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.st-listen .st-audio{margin-top:0}
+.st-mic.rec{color:#fff;background:var(--red);animation:micPulse 1s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,36,66,.35)}50%{box-shadow:0 0 0 7px rgba(255,36,66,0)}}
+.audio-mode .st-audio{background:var(--red);color:#fff}
+.audio-mode .st-audio.speaking{background:var(--red-d)}
 .slots{display:flex;justify-content:center;gap:6px;margin-top:18px;width:100%;min-height:50px}
 .slot{flex:0 0 auto;width:var(--sw,38px);height:48px;border-radius:10px;background:#fff;border:1.5px solid #D1D1D6;display:grid;place-items:center;
   font-size:22px;font-weight:700;color:#000;transition:border-color .12s, background .12s, transform .12s, color .12s;text-transform:lowercase;
@@ -392,13 +398,16 @@ button{font-family:inherit}
     <span class="st-rep" id="stRep">第 <b>1</b> / 20 遍</span>
   </div>
   <div class="st-body">
-    <div class="qa">
+    <div class="qa" id="qa">
       <div class="st-desc" id="stDesc">看着单词，跟着拼一遍</div>
       <div class="st-word" id="stWord">abandon</div>
       <div class="st-mask" id="stMask"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>凭记忆拼写</div>
       <div class="st-phon" id="stPhon">/əˈbændən/</div>
       <div class="st-cn" id="stCn"></div>
-      <button class="st-audio" id="stAudio"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg><span>再听一遍</span></button>
+      <div class="st-listen">
+        <button class="st-audio" id="stAudio" type="button"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg><span>再听一遍</span></button>
+        <button class="st-audio st-mic" id="stMic" type="button"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>我读一遍</span></button>
+      </div>
     </div>
     <div class="slots" id="slots"></div>
     <div class="fb" id="fb"></div>
@@ -450,7 +459,7 @@ const LSK = 'g3ios_v1';
 const DEF_PER = 20, MIN_PER = 1, MAX_PER = 99;
 
 /* ================= STATE ================= */
-function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER, listen:1, style:'cn', abc:true}; }
+function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER, listen:1, style:'cn'}; }
 let ST = defaults();
 try{ const s = JSON.parse(localStorage.getItem(LSK)||'null'); if(s && typeof s==='object') ST = Object.assign(defaults(), s); }catch(e){}
 function save(){ try{ localStorage.setItem(LSK, JSON.stringify(ST)); }catch(e){} }
@@ -465,8 +474,7 @@ const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
 if(!ST.startDate) ST.startDate = todayStr();
 function per(){ const v = Number(ST.per); return (Number.isFinite(v) && v>=MIN_PER && v<=MAX_PER) ? Math.round(v) : DEF_PER; }
 const dayTotal = () => 20 * per();
-const STYLE = () => ST.style === 'stage' ? 'stage' : 'cn';   // 'cn' 显示中文 | 'stage' 三段递进
-const ABC = () => ST.abc !== false;                          // 逐字母朗读
+const STYLE = () => ST.style === 'audio' ? 'audio' : 'cn';   // 'cn' 看解释拼写 | 'audio' 听音拼写（旧 stage 自动回落到 cn）
 const MAX_LISTEN = 20;
 function listen(){ const v = Number(ST.listen); return (Number.isFinite(v) && v>=1 && v<=MAX_LISTEN) ? Math.round(v) : 1; }  // 每次朗读自动连读几遍
 
@@ -529,6 +537,15 @@ function sfxDay(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.09,0.3,'sin
 const audio = new Audio();
 audio.preload = 'auto';
 let RANGE = null;
+/* 语音识别（听我读）：Safari 用 webkitSpeechRecognition */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+let rec = null, recListening = false;
+function normSpeech(s){ return String(s||'').toLowerCase().replace(/[^a-z']/g,''); }
+function stopSpeech(){
+  recListening = false;
+  const b = $('#stMic'); if(b) b.classList.remove('rec');
+  if(rec){ try{ rec.abort(); }catch(e){} }
+}
 function ensureAudio(dayIdx){
   const src = '../audio/day'+pad2(dayIdx+1)+'.mp3';
   if(audio.dataset.day !== String(dayIdx)){
@@ -564,7 +581,7 @@ audio.addEventListener('timeupdate', ()=>{
 audio.addEventListener('ended', ()=>{ if(RANGE && RANGE.left > 1) rangeEnd(); else audio.pause(); });
 audio.addEventListener('playing', ()=>{ $('#stAudio').classList.add('speaking'); });
 audio.addEventListener('pause', ()=>{ $('#stAudio').classList.remove('speaking'); });
-function stopAudio(){ RANGE=null; try{ audio.pause(); }catch(e){} }
+function stopAudio(){ RANGE=null; if(recListening) stopSpeech(); try{ audio.pause(); }catch(e){} }
 
 /* background offline cache (silent, no UI needed) */
 async function cacheDay(d){
@@ -689,19 +706,18 @@ smask.addEventListener('click', e=>{ if(e.target===smask) closeSheet(); });
 
 function openWordSheet(d, i){
   const w = TRACKS[d].words[i], cnt = getCount(d,i);
-  const seg = {word:[w.t,w.mt], mean:[w.mt,w.st], spell:[w.st,w.rt], all:[w.t,w.next]};
+  const seg = {word:[w.t,w.mt], mean:[w.mt,w.st], all:[w.t,w.st]};
   const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg>';
   const GEAR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>';
   openSheet(
     '<div class="sh-bd">'
     +'<div class="ws-top"><span class="ws-day">DAY '+pad2(d+1)+' · 第 '+(i+1)+' 词</span><button class="ws-set" data-act="set" type="button">'+GEAR+'设置</button></div>'
     +'<div class="ws-word"><h4>'+esc(w.w)+'</h4><div class="ws-ph">'+esc(w.ph)+'</div><div class="ws-cn">'+esc(w.cn)+'</div></div>'
-    +'<div class="ws-meta">已练 '+cnt+' / '+per()+' 遍 · 拼写样式：'+(STYLE()==='cn'?'显示中文':'三段递进')+'</div>'
+    +'<div class="ws-meta">已练 '+cnt+' / '+per()+' 遍 · 拼写方式：'+(STYLE()==='cn'?'看解释拼写':'听音拼写')+'</div>'
     +'<div class="ws-acts">'
     +'<button class="wsa" data-seg="word"><span class="ico">'+SPK+'</span><span class="tx">听单词</span><span class="chev"></span></button>'
     +'<button class="wsa" data-seg="mean"><span class="ico">'+SPK+'</span><span class="tx">听释义</span><span class="chev"></span></button>'
-    +'<button class="wsa" data-seg="spell"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h9M5 18h11"/></svg></span><span class="tx">逐字母拼读</span><span class="chev"></span></button>'
-    +'<button class="wsa" data-seg="all"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg></span><span class="tx">完整听一遍<span class="sub">读词 · 意思 · 拼读</span></span><span class="chev"></span></button>'
+    +'<button class="wsa" data-seg="all"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg></span><span class="tx">完整听一遍<span class="sub">读词 · 中文意思</span></span><span class="chev"></span></button>'
     +'</div></div>'
     +'<div class="sh-ft"><button class="ios-btn" data-act="go">'+(cnt>=per()?'重新练这个词':'去拼写这个词')+'</button></div>'
   );
@@ -720,11 +736,11 @@ function openWordSheet(d, i){
 const PER_PRESETS = [5,10,15,20,30,50];
 const LISTEN_PRESETS = [1,2,3,5];
 const STYLE_NOTE = {
-  cn:'拼写时只显示中文释义，不显示单词和音标。',
-  stage:'跟着遍数走：先看单词跟拼，再凭记忆回忆，最后看中文默写。'
+  cn:'拼写时只显示中文释义，不显示单词和音标，靠解释拼出单词。',
+  audio:'拼写时不显示任何文字提示，只听单词发音拼出单词。'
 };
 function openSettings(back){
-  const cur = per(), ls = listen(), st = STYLE(), abc = ABC();
+  const cur = per(), ls = listen(), st = STYLE();
   openSheet(
     '<div class="sh-bd">'
     +'<div class="set-hd"><h4>设置</h4><p>对所有单词生效，改完立即保存</p></div>'
@@ -746,19 +762,15 @@ function openSettings(back){
         +'<button class="set-pm" id="setLnPlus" data-lstep="1" type="button" aria-label="增加"'+(ls>=MAX_LISTEN?' disabled':'')+'>+</button>'
       +'</div>'
       +'<div class="set-presets" style="grid-template-columns:repeat(4,1fr)">'+LISTEN_PRESETS.map(n=>'<button class="set-ps'+(n===ls?' on':'')+'" data-listen="'+n+'" type="button">'+n+' 遍</button>').join('')+'</div>'
-      +'<div class="set-sub" id="setLnNote">每次提示音自动连读 <b>'+ls+'</b> 遍（读词 → 释义 → 逐字母），点「再听一遍」也连读 <b>'+ls+'</b> 遍</div>'
+      +'<div class="set-sub" id="setLnNote">每次提示音自动连读 <b>'+ls+'</b> 遍（读单词 → 中文意思，不读字母），点「再听一遍」也连读 <b>'+ls+'</b> 遍</div>'
     +'</div>'
     +'<div class="set-card">'
-      +'<div class="set-lab"><b>拼写样式</b><span>拼写时显示什么</span></div>'
+      +'<div class="set-lab"><b>拼写方式</b><span>两种默写模式，任选一种</span></div>'
       +'<div class="set-seg">'
-        +'<button data-style="cn" type="button" class="'+(st==='cn'?'on':'')+'">显示中文</button>'
-        +'<button data-style="stage" type="button" class="'+(st==='stage'?'on':'')+'">三段递进</button>'
+        +'<button data-style="cn" type="button" class="'+(st==='cn'?'on':'')+'">看解释拼写</button>'
+        +'<button data-style="audio" type="button" class="'+(st==='audio'?'on':'')+'">听音拼写</button>'
       +'</div>'
       +'<div class="set-sub" id="setStyleNote">'+STYLE_NOTE[st]+'</div>'
-    +'</div>'
-    +'<div class="set-card">'
-      +'<div class="set-sw"><div class="tx">逐字母朗读<small>读单词和释义后，把拼写逐个字母念一遍</small></div>'
-      +'<button class="sw'+(abc?' on':'')+'" id="setAbc" type="button" role="switch" aria-checked="'+(abc?'true':'false')+'"><i></i></button></div>'
     +'</div>'
   +'</div>'
   +'<div class="sh-ft"><button class="ios-btn" data-act="done" type="button">完成</button></div>'
@@ -772,8 +784,7 @@ function openSettings(back){
     const lsp = e.target.closest('[data-lstep]');
     const lpr = e.target.closest('[data-listen]');
     const sty = e.target.closest('[data-style]');
-    if(e.target.closest('#setAbc')){ ST.abc = !ABC(); changed = true; }
-    else if(sty){ ST.style = sty.dataset.style==='stage' ? 'stage' : 'cn'; changed = true; }
+    if(sty){ ST.style = sty.dataset.style==='audio' ? 'audio' : 'cn'; changed = true; }
     else if(stp || ps){
       let next = stp ? per() + Number(stp.dataset.step) : Number(ps.dataset.per);
       if(!Number.isFinite(next)) return;
@@ -809,7 +820,6 @@ function renderSettings(){
   $$('#setLnNote b').forEach(b=>{ b.textContent = ls; });
   $$('.set-seg button').forEach(b=>b.classList.toggle('on', b.dataset.style===STYLE()));
   const sn = $('#setStyleNote'); if(sn) sn.textContent = STYLE_NOTE[STYLE()];
-  const sw = $('#setAbc'); if(sw){ sw.classList.toggle('on', ABC()); sw.setAttribute('aria-checked', ABC()?'true':'false'); }
 }
 
 /* ================= LIBRARY ================= */
@@ -866,16 +876,6 @@ function renderLib(){
 
 /* ================= STUDY ================= */
 const S = { day:0, word:0, count:0, typed:[], lock:false, good:0, miss:0, t0:0, lastAt:0, active:false };
-function stageFor(count){
-  if(STYLE() === 'cn') return 'dictation';
-  const p = per(), a = Math.max(1, Math.round(p*0.3)), b = Math.max(a+1, Math.round(p*0.7));
-  if(count < a) return 'look'; if(count < b) return 'recall'; return 'dictation';
-}
-const STAGES = {
-  look:      {name:'跟拼', desc:'看着单词，跟着拼一遍', showWord:true,  showPhon:true},
-  recall:    {name:'回忆', desc:'看释义和音标，凭记忆拼写', showWord:false, showPhon:true},
-  dictation: {name:'默写', desc:'看中文释义，默写拼写', showWord:false, showPhon:false}
-};
 const W = () => TRACKS[S.day].words[S.word];
 
 function startStudy(day, opts={}){
@@ -915,28 +915,63 @@ function closeStudy(){
 $('#stClose').addEventListener('click', closeStudy);
 
 function playPrompt(){
-  const w = W(), stg = stageFor(S.count);
-  if(!ABC()){ doPlay(w.t, w.st); return; }            // 不逐字母：只读单词 + 释义
-  if(STYLE()==='stage' && stg === 'look') doPlay(w.t, w.next);   // 跟拼：读词→释义→逐字母→再读一遍
-  else doPlay(w.t, w.rt);                              // 读词→释义→逐字母念一遍
+  const w = W();
+  doPlay(w.t, w.st);   // 只读单词 + 中文意思，不逐字母念拼写
 }
 $('#stAudio').addEventListener('click', playPrompt);
 
+/* ===== 听我读：识别读音 ===== */
+function startSpeech(){
+  if(!$('#study').classList.contains('on') || S.lock) return;
+  if(!SR){ toast('此浏览器不支持语音识别，请用 Safari 或 Chrome 打开'); fb('不支持语音识别，可继续用「听音拼写」', 'bad'); return; }
+  stopAudio();
+  if(recListening) stopSpeech();
+  if(!rec){
+    rec = new SR();
+    rec.lang = 'en-US'; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 3;
+    rec.onstart = ()=>{ recListening=true; $('#stMic').classList.add('rec'); fb('正在听…，请读出单词', ''); };
+    rec.onend = ()=>{ recListening=false; $('#stMic').classList.remove('rec'); };
+    rec.onerror = e=>{
+      recListening=false; $('#stMic').classList.remove('rec');
+      const noPerm = e && (e.error === 'not-allowed' || e.error === 'service-not-allowed');
+      fb(noPerm ? '麦克风权限未开启' : '没听清，再试一次', 'bad'); haptic(8);
+    };
+    rec.onresult = e=>{
+      const target = normSpeech(W().w);
+      let heard = '', ok = false;
+      const r = e.results && e.results[0];
+      if(r){
+        for(let i=0;i<r.length;i++){
+          const txt = String(r[i].transcript || '').trim();
+          if(!heard) heard = txt;
+          if(normSpeech(txt) === target){ ok = true; break; }
+        }
+      }
+      if(ok){ sfxOk(); haptic(12); fb('<span>✓ 读对了</span>', 'ok'); }
+      else { sfxBad(); haptic([8,30,8]); fb('听到：'+esc(heard||'…')+'，再试一次', 'bad'); }
+    };
+  }
+  rec.lang = 'en-US';
+  try{ rec.start(); }catch(e){}
+}
+$('#stMic').addEventListener('click', startSpeech);
+
 function renderStudy(){
-  const w = W(), stg = stageFor(S.count), info = STAGES[stg], style = STYLE();
+  const w = W(), mode = STYLE();
   $('#stBar').style.width = Math.min(100, dayReps(S.day)/dayTotal()*100).toFixed(2) + '%';
   $('#stWordNo').textContent = S.word+1;
-  $('#stPill').textContent = info.name;
-  $('#stDesc').textContent = style==='cn' ? (ABC() ? '看中文释义，听字母拼读，默写拼写' : '看中文释义，默写拼写') : info.desc;
+  $('#stPill').textContent = mode==='cn' ? '看解释' : '听音';
+  $('#stDesc').textContent = mode==='cn' ? '看中文释义，拼出单词' : '只听发音，拼出单词';
+  $('#qa').classList.toggle('audio-mode', mode==='audio');
   $('#stRep').innerHTML = '第 <b>'+(S.count+1)+'</b> / '+per()+' 遍';
   $$('#stDots i').forEach((d,i)=>{ d.className = i < S.count ? 'on' : (i === S.count ? 'nx' : ''); });
   const wordEl = $('#stWord'), maskEl = $('#stMask'), phonEl = $('#stPhon');
   wordEl.textContent = w.w;
-  wordEl.classList.toggle('hide', style==='cn' || !info.showWord);
-  maskEl.classList.toggle('show', style!=='cn' && !info.showWord);
+  wordEl.classList.add('hide');
+  maskEl.classList.remove('show');
   phonEl.textContent = w.ph;
-  phonEl.classList.toggle('hide', style==='cn' || !info.showPhon);
-  $('#stCn').innerHTML = cnHTML(w.cn);
+  phonEl.classList.add('hide');
+  $('#stCn').innerHTML = mode==='cn' ? cnHTML(w.cn) : '';
   renderSlots();
 }
 function renderSlots(cls){
@@ -1010,6 +1045,7 @@ function onSubmit(){
 function shakeSlots(){ const sl=$('#slots'); sl.style.animation='none'; void sl.offsetWidth; sl.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240}); haptic(8); }
 
 function onCorrect(){
+  if(recListening) stopSpeech();
   S.lock = true;
   const now = Date.now();
   const dt = (now - S.lastAt)/1000; S.lastAt = now;
@@ -1044,6 +1080,7 @@ function onCorrect(){
   }
 }
 function onWrong(){
+  if(recListening) stopSpeech();
   S.lock = true; S.miss++;
   renderSlots('wrong');
   sfxBad(); haptic([8,30,8]);
