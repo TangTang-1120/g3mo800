@@ -255,6 +255,10 @@ button{font-family:inherit}
 @keyframes bounceIn{0%{transform:scale(.72);opacity:0}100%{transform:scale(1);opacity:1}}
 .wd-ic{width:74px;height:74px;border-radius:50%;background:var(--red);margin:0 auto 16px;display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(255,36,66,.65)}
 .wd-ic svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:32;stroke-dashoffset:32;animation:draw .35s .12s forwards}
+.wd-ic.flower{background:var(--red-t);box-shadow:0 12px 30px -12px rgba(255,36,66,.45)}
+.wd-ic.flower svg{width:40px;height:40px;stroke:none;fill:var(--red);stroke-dasharray:none;animation:flowerPop .55s cubic-bezier(.2,1.5,.4,1)}
+.wd-ic.flower svg .fc{fill:#FFD54A}
+@keyframes flowerPop{0%{transform:scale(.3) rotate(-35deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 @keyframes draw{to{stroke-dashoffset:0}}
 .wd-word{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
 .wd-sub{font-size:14px;color:var(--label2);font-weight:500}
@@ -424,7 +428,7 @@ button{font-family:inherit}
 <!-- 趣味关卡 -->
 <div class="ov" id="ovLevel">
   <div class="wd-card">
-    <div class="wd-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
+    <div class="wd-ic flower"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.1"/><circle cx="16.9" cy="10.2" r="3.1"/><circle cx="15.3" cy="15.6" r="3.1"/><circle cx="8.7" cy="15.6" r="3.1"/><circle cx="7.1" cy="10.2" r="3.1"/><circle cx="12" cy="12" r="2.4" class="fc"/></svg></div>
     <div class="wd-word" id="lvTitle">第 1 关通过！</div>
     <div class="wd-sub" id="lvSub">10 个单词拿下 · 继续冲第 2 关</div>
     <div class="de-btns" style="margin-top:18px"><button class="ios-btn" id="lvNext" type="button">进入第 2 关</button></div>
@@ -470,7 +474,7 @@ const LSK = 'g3ios_v1';
 const DEF_PER = 20, MIN_PER = 1, MAX_PER = 99;
 
 /* ================= STATE ================= */
-function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER, listen:1, style:'cn'}; }
+function defaults(){ return {startDate:null, progress:{}, history:{}, selDay:null, per:DEF_PER, listen:1, style:'cn', flowers:0}; }
 let ST = defaults();
 try{ const s = JSON.parse(localStorage.getItem(LSK)||'null'); if(s && typeof s==='object') ST = Object.assign(defaults(), s); }catch(e){}
 function save(){ try{ localStorage.setItem(LSK, JSON.stringify(ST)); }catch(e){} }
@@ -1051,8 +1055,9 @@ const LV_PRAISE = ['漂亮！','稳！','太强了！','继续冲！'];
 function showLevel(lv, cb){
   $('#lvTitle').textContent = '第 ' + lv + ' 关通过！';
   const praise = LV_PRAISE[Math.floor(Math.random()*LV_PRAISE.length)];
-  $('#lvSub').textContent = praise + ' 10 个单词拿下 · ' + (lv<2 ? '继续冲第 2 关' : '今天的关卡全部通关');
-  $('#lvNext').textContent = lv<2 ? '进入第 2 关' : '查看今日成绩';
+  ST.flowers = (Number(ST.flowers)||0) + 1; save();
+  $('#lvSub').textContent = praise + ' 奖励 1 朵小红花 · 累计 ' + ST.flowers + ' 朵';
+  $('#lvNext').textContent = lv<2 ? '带着小红花，进入第 2 关' : '带着小红花，查看今日成绩';
   $('#ovLevel').classList.add('on');
   sfxWord(); haptic([16,40,24]);
   $('#lvNext').onclick = ()=>{ $('#ovLevel').classList.remove('on'); if(typeof cb==='function') cb(); };
