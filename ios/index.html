@@ -421,6 +421,16 @@ button{font-family:inherit}
   </div>
 </div>
 
+<!-- 趣味关卡 -->
+<div class="ov" id="ovLevel">
+  <div class="wd-card">
+    <div class="wd-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></div>
+    <div class="wd-word" id="lvTitle">第 1 关通过！</div>
+    <div class="wd-sub" id="lvSub">10 个单词拿下 · 继续冲第 2 关</div>
+    <div class="de-btns" style="margin-top:18px"><button class="ios-btn" id="lvNext" type="button">进入第 2 关</button></div>
+  </div>
+</div>
+
 <!-- 单词完成 -->
 <div class="ov" id="ovWord">
   <div class="wd-card">
@@ -475,7 +485,7 @@ const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
 if(!ST.startDate) ST.startDate = todayStr();
 function per(){ const v = Number(ST.per); return (Number.isFinite(v) && v>=MIN_PER && v<=MAX_PER) ? Math.round(v) : DEF_PER; }
 const dayTotal = () => 20 * per();
-const STYLE = () => ST.style === 'audio' ? 'audio' : 'cn';   // 'cn' 看解释拼写 | 'audio' 听音拼写（旧 stage 自动回落到 cn）
+const STYLE = () => ST.style === 'audio' ? 'audio' : 'cn';   // 'cn' 看解释拼写 | 'audio' 听解释拼写（旧 stage 自动回落到 cn）
 const MAX_LISTEN = 20;
 function listen(){ const v = Number(ST.listen); return (Number.isFinite(v) && v>=1 && v<=MAX_LISTEN) ? Math.round(v) : 1; }  // 每次朗读自动连读几遍
 
@@ -714,7 +724,7 @@ function openWordSheet(d, i){
     '<div class="sh-bd">'
     +'<div class="ws-top"><span class="ws-day">DAY '+pad2(d+1)+' · 第 '+(i+1)+' 词</span><button class="ws-set" data-act="set" type="button">'+GEAR+'设置</button></div>'
     +'<div class="ws-word"><h4>'+esc(w.w)+'</h4><div class="ws-ph">'+esc(w.ph)+'</div><div class="ws-cn">'+esc(w.cn)+'</div></div>'
-    +'<div class="ws-meta">已练 '+cnt+' / '+per()+' 遍 · 拼写方式：'+(STYLE()==='cn'?'看解释拼写':'听音拼写')+'</div>'
+    +'<div class="ws-meta">已练 '+cnt+' / '+per()+' 遍 · 拼写方式：'+(STYLE()==='cn'?'看解释拼写':'听解释拼写')+'</div>'
     +'<div class="ws-acts">'
     +'<button class="wsa" data-seg="word"><span class="ico">'+SPK+'</span><span class="tx">听单词</span><span class="chev"></span></button>'
     +'<button class="wsa" data-seg="mean"><span class="ico">'+SPK+'</span><span class="tx">听释义</span><span class="chev"></span></button>'
@@ -729,7 +739,7 @@ function openWordSheet(d, i){
     const s = e.target.closest('[data-seg]'); if(!s) return;
     ensureAudio(d);
     const r = seg[s.dataset.seg];
-    doPlay(r[0], r[1], 1);   // 试听四段只播一遍，不跟随「朗读遍数」
+    doPlay(r[0], r[1]);   // 单词页试听跟随「试听遍数」；拼写提示音仍然只读一遍
   };
 }
 
@@ -738,7 +748,7 @@ const PER_PRESETS = [5,10,15,20,30,50];
 const LISTEN_PRESETS = [1,2,3,5];
 const STYLE_NOTE = {
   cn:'拼写时只显示中文释义，不显示单词和音标，靠解释拼出单词。',
-  audio:'拼写时不显示任何文字提示，只听单词发音拼出单词。'
+  audio:'拼写时不显示任何文字提示，只听中文解释拼出单词。'
 };
 function openSettings(back){
   const cur = per(), ls = listen(), st = STYLE();
@@ -756,20 +766,20 @@ function openSettings(back){
       +'<div class="set-sub" id="setPerNote">每个词拼对 <b>'+cur+'</b> 遍换下一个 · 当天共 <b>'+dayTotal()+'</b> 遍</div>'
     +'</div>'
     +'<div class="set-card">'
-      +'<div class="set-lab"><b>朗读遍数</b><span>每次自动连读几遍</span></div>'
+      +'<div class="set-lab"><b>试听遍数</b><span>单词页试听连读几遍</span></div>'
       +'<div class="set-step">'
         +'<button class="set-pm" id="setLnMinus" data-lstep="-1" type="button" aria-label="减少"'+(ls<=1?' disabled':'')+'>−</button>'
         +'<div class="set-val"><b id="setLnVal">'+ls+'</b><i>遍 / 次</i></div>'
         +'<button class="set-pm" id="setLnPlus" data-lstep="1" type="button" aria-label="增加"'+(ls>=MAX_LISTEN?' disabled':'')+'>+</button>'
       +'</div>'
       +'<div class="set-presets" style="grid-template-columns:repeat(4,1fr)">'+LISTEN_PRESETS.map(n=>'<button class="set-ps'+(n===ls?' on':'')+'" data-listen="'+n+'" type="button">'+n+' 遍</button>').join('')+'</div>'
-      +'<div class="set-sub" id="setLnNote">每次提示音自动连读 <b>'+ls+'</b> 遍（读单词 → 中文意思，不读字母），点「再听一遍」也连读 <b>'+ls+'</b> 遍</div>'
+      +'<div class="set-sub" id="setLnNote">单词页试听连读 <b>'+ls+'</b> 遍（读单词 → 中文意思）；拼写时的提示音固定只读一遍</div>'
     +'</div>'
     +'<div class="set-card">'
       +'<div class="set-lab"><b>拼写方式</b><span>两种默写模式，任选一种</span></div>'
       +'<div class="set-seg">'
         +'<button data-style="cn" type="button" class="'+(st==='cn'?'on':'')+'">看解释拼写</button>'
-        +'<button data-style="audio" type="button" class="'+(st==='audio'?'on':'')+'">听音拼写</button>'
+        +'<button data-style="audio" type="button" class="'+(st==='audio'?'on':'')+'">听解释拼写</button>'
       +'</div>'
       +'<div class="set-sub" id="setStyleNote">'+STYLE_NOTE[st]+'</div>'
     +'</div>'
@@ -892,7 +902,7 @@ function startStudy(day, opts={}){
   const dots = $('#stDots'); dots.innerHTML='';
   for(let i=0;i<per();i++) dots.appendChild(document.createElement('i'));
   $('#study').classList.add('on');
-  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on');
+  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on'); $('#ovLevel').classList.remove('on');
   document.body.style.overflow='hidden';
   enterWord();
 }
@@ -908,7 +918,7 @@ function closeStudy(){
   if(S.active && dt>0){ const k=todayStr(); if(ST.history[k]) ST.history[k].secs += Math.min(60, dt); save(); }
   S.active=false; stopAudio();
   $('#study').classList.remove('on');
-  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on');
+  $('#ovDay').classList.remove('on'); $('#ovWord').classList.remove('on'); $('#ovLevel').classList.remove('on');
   document.body.style.overflow='';
   renderHome();
   if($('#v-lib').classList.contains('on')) renderLib();
@@ -917,14 +927,14 @@ $('#stClose').addEventListener('click', closeStudy);
 
 function playPrompt(){
   const w = W();
-  doPlay(w.t, w.st);   // 只读单词 + 中文意思，不逐字母念拼写
+  doPlay(w.mt, w.st, 1);   // 精确只读中文解释段，拼写时固定一遍，不读单词也不读字母
 }
 $('#stAudio').addEventListener('click', playPrompt);
 
 /* ===== 听我读：识别读音 ===== */
 function startSpeech(){
   if(!$('#study').classList.contains('on') || S.lock) return;
-  if(!SR){ toast('此浏览器不支持语音识别，请用 Safari 或 Chrome 打开'); fb('不支持语音识别，可继续用「听音拼写」', 'bad'); return; }
+  if(!SR){ toast('此浏览器不支持语音识别，请用 Safari 或 Chrome 打开'); fb('不支持语音识别，可继续用「听解释拼写」', 'bad'); return; }
   stopAudio();
   if(recListening) stopSpeech();
   if(!rec){
@@ -961,8 +971,8 @@ function renderStudy(){
   const w = W(), mode = STYLE();
   $('#stBar').style.width = Math.min(100, dayReps(S.day)/dayTotal()*100).toFixed(2) + '%';
   $('#stWordNo').textContent = S.word+1;
-  $('#stPill').textContent = mode==='cn' ? '看解释' : '听音';
-  $('#stDesc').textContent = mode==='cn' ? '看中文释义，拼出单词' : '只听发音，拼出单词';
+  $('#stPill').textContent = mode==='cn' ? '看解释' : '听解释';
+  $('#stDesc').textContent = mode==='cn' ? '看中文释义，拼写并读出单词' : '听中文解释，拼写并读出单词';
   $('#qa').classList.toggle('audio-mode', mode==='audio');
   $('#stRep').innerHTML = '第 <b>'+(S.count+1)+'</b> / '+per()+' 遍';
   $$('#stDots i').forEach((d,i)=>{ d.className = i < S.count ? 'on' : (i === S.count ? 'nx' : ''); });
@@ -1037,6 +1047,17 @@ function onBack(){
   S.typed.pop(); renderSlots();
   $('#kEnter').classList.remove('ready');
 }
+const LV_PRAISE = ['漂亮！','稳！','太强了！','继续冲！'];
+function showLevel(lv, cb){
+  $('#lvTitle').textContent = '第 ' + lv + ' 关通过！';
+  const praise = LV_PRAISE[Math.floor(Math.random()*LV_PRAISE.length)];
+  $('#lvSub').textContent = praise + ' 10 个单词拿下 · ' + (lv<2 ? '继续冲第 2 关' : '今天的关卡全部通关');
+  $('#lvNext').textContent = lv<2 ? '进入第 2 关' : '查看今日成绩';
+  $('#ovLevel').classList.add('on');
+  sfxWord(); haptic([16,40,24]);
+  $('#lvNext').onclick = ()=>{ $('#ovLevel').classList.remove('on'); if(typeof cb==='function') cb(); };
+}
+
 function onSubmit(){
   if(S.lock) return;
   const w = W().w;
@@ -1067,8 +1088,10 @@ function onCorrect(){
     sfxWord(); haptic([16,40,24]);
     setTimeout(()=>{
       $('#ovWord').classList.remove('on');
-      if(S.word >= 19){ finishDay(); }
-      else { S.word++; enterWord(); }
+      const just = S.word;
+      const go = ()=>{ if(just >= 19){ finishDay(); } else { S.word++; enterWord(); } };
+      if(just === 9 || just === 19) showLevel(just===9 ? 1 : 2, go);
+      else go();
     }, 1150);
   }else{
     setTimeout(()=>{
