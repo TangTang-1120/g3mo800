@@ -1,7 +1,7 @@
-const SHELL = 'g3ios-shell-v15';
+const SHELL = 'g3ios-shell-v16';
 const AUDIO = 'g3ios-audio-v1';
 const SHARED_AUDIO = 'g3-audio-v1';
-const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/brand-logo.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).catch(()=>{}).then(() => self.skipWaiting()));
