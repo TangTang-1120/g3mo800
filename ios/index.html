@@ -318,9 +318,32 @@ button{font-family:inherit}
   .st-audio{margin-top:8px;padding:7px 14px}
   .fb{margin-top:4px}
 }
+
+/* ===== logo first-screen animation ===== */
+#splash{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#FFFFFF 0%,#F2F2F7 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .55s ease,visibility .55s}
+#splash.done{opacity:0;visibility:hidden;pointer-events:none}
+.sp-glow{position:absolute;width:min(92vw,420px);height:min(92vw,420px);border-radius:50%;background:radial-gradient(circle,rgba(255,36,66,.17) 0%,rgba(255,36,66,.05) 42%,rgba(255,36,66,0) 70%);animation:spGlow 1.8s ease-out forwards}
+.sp-ring{position:absolute;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,36,66,.32);animation:spRing 1.5s .15s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-shape{position:absolute;width:110px;height:110px;background:var(--red);border-radius:50%;box-shadow:0 18px 50px -16px rgba(255,36,66,.62);animation:spMorph 1.45s .05s linear forwards}
+.sp-logo{position:relative;z-index:2;width:min(58vw,230px);height:auto;opacity:0;filter:drop-shadow(0 16px 26px rgba(255,36,66,.18));animation:spLogo 1.05s .72s cubic-bezier(.2,1.25,.4,1) forwards}
+.sp-text{position:relative;z-index:2;margin-top:22px;font-size:clamp(16px,4.8vw,19px);font-weight:800;letter-spacing:.02em;opacity:0;transform:translateY(14px);animation:spText .7s 1.18s ease forwards}
+.sp-sub{position:relative;z-index:2;margin-top:7px;font-size:12px;color:var(--label2);letter-spacing:.14em;opacity:0;transform:translateY(10px);animation:spText .7s 1.34s ease forwards}
+@keyframes spGlow{0%{transform:scale(.5);opacity:0}45%{opacity:1}100%{transform:scale(1.25);opacity:.35}}
+@keyframes spRing{0%{transform:scale(.5);opacity:0}35%{opacity:1}100%{transform:scale(2.5);opacity:0}}
+@keyframes spMorph{0%{transform:scale(.32) rotate(0);opacity:0;border-radius:50%}14%{transform:scale(.52);opacity:1;border-radius:50%}42%{transform:scale(.95);border-radius:50%}72%{transform:scale(1.65);border-radius:34%}100%{transform:scale(2.18);opacity:0;border-radius:19%}}
+@keyframes spLogo{0%{opacity:0;transform:scale(.68)}100%{opacity:1;transform:scale(1)}}
+@keyframes spText{to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sp-glow,.sp-ring,.sp-shape,.sp-logo,.sp-text,.sp-sub{animation-duration:.01ms!important;animation-delay:0ms!important;opacity:1!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-glow"></div><div class="sp-ring"></div><div class="sp-shape"></div>
+  <img class="sp-logo" src="icons/brand-logo.png" alt="">
+  <div class="sp-text">公共英语3&nbsp;&nbsp;核心800单词</div>
+  <div class="sp-sub">每天 20 词 · 10 词一关</div>
+</div>
+
 <div class="app">
 
   <!-- ===== 首页 · 学习 ===== -->
@@ -1165,6 +1188,11 @@ if('serviceWorker' in navigator){
 
 /* ================= INIT ================= */
 renderHome(); renderLib();
+(function(){
+  const sp = $('#splash'); if(!sp) return;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{ sp.classList.add('done'); setTimeout(()=>sp.remove(), 600); }, reduce ? 500 : 2150);
+})();
 </script>
 </body>
 </html>
